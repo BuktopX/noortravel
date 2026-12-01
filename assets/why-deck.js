@@ -1,21 +1,26 @@
-// 4D sideways-rotating presentation for the "Почему Noor Travel" section on the home page.
-// Scrubbed smoothly by vertical page scroll across 4 slides with interactive chapter jumps.
+// True 3D sideways prism presentation controller for "Почему Noor Travel".
+// Scrubbed by vertical scroll across 4 cube faces with dynamic directional shading.
 (() => {
   const deck = document.querySelector('[data-why-deck]');
   if (!deck) return;
 
   const sticky = deck.querySelector('.why-sticky');
-  const slides = [...deck.querySelectorAll('[data-why-slide]')];
+  const cube = deck.querySelector('[data-why-cube]');
+  const faces = [...deck.querySelectorAll('[data-why-face]')];
+  const shades = faces.map((f) => f.querySelector('.why-face-shade'));
   const orgCards = [...deck.querySelectorAll('[data-org-card]')];
+  const mapRoute = deck.querySelector('[data-map-route]');
   const envDocs = [...deck.querySelectorAll('[data-env-doc]')];
   const docPills = [...deck.querySelectorAll('[data-doc-pill]')];
   const envSeal = deck.querySelector('[data-env-seal]');
+  const envHalo = deck.querySelector('[data-env-halo]');
   const tourists = [...deck.querySelectorAll('[data-tourist]')];
   const guide = deck.querySelector('[data-guide]');
   const guideRock = deck.querySelector('[data-guide-rock]');
   const guideStraight = deck.querySelector('[data-guide-straight]');
   const guideLeader = deck.querySelector('[data-guide-leader]');
   const guideTrail = deck.querySelector('[data-guide-trail]');
+  const guideStar = deck.querySelector('[data-guide-star]');
   const groupStatus = deck.querySelector('[data-group-status]');
   const progressFill = deck.querySelector('.why-progress-fill');
   const jumpBtns = [...deck.querySelectorAll('[data-why-jump]')];
@@ -24,7 +29,6 @@
   const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const range = (p, a, b) => clamp01((p - a) / ((b - a) || 1));
 
-  // Complete static fallback when the user prefers reduced motion
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     deck.classList.add('is-reduced');
     orgCards.forEach((c) => { c.style.setProperty('--lit', '1'); c.classList.add('is-lit'); });
@@ -34,21 +38,23 @@
     return;
   }
 
-  const trailLen = guideTrail && typeof guideTrail.getTotalLength === 'function' ? guideTrail.getTotalLength() : 210;
-  if (guideTrail) {
-    guideTrail.style.strokeDasharray = `${trailLen} ${trailLen}`;
-  }
+  const mapLen = mapRoute && typeof mapRoute.getTotalLength === 'function' ? mapRoute.getTotalLength() : 210;
+  if (mapRoute) mapRoute.style.strokeDasharray = `${mapLen} ${mapLen}`;
 
-  // [enterStart, enterEnd, exitStart, exitEnd] across scroll progress P in [0, 1]
-  const WINDOWS = [
-    [-1, 0, 0.10, 0.18],
-    [0.10, 0.18, 0.42, 0.50],
-    [0.42, 0.50, 0.70, 0.78],
-    [0.70, 0.78, 2, 3]
-  ];
-  const ANCHORS = [0.02, 0.39, 0.69, 0.98];
+  const trailLen = guideTrail && typeof guideTrail.getTotalLength === 'function' ? guideTrail.getTotalLength() : 150;
+  if (guideTrail) guideTrail.style.strokeDasharray = `${trailLen} ${trailLen}`;
 
+  const ANCHORS = [0.02, 0.40, 0.70, 0.99];
+  let halfW = 540;
   let raf = 0;
+
+  function measureCube() {
+    if (!cube) return;
+    halfW = Math.max(160, cube.offsetWidth / 2);
+    faces.forEach((face, i) => {
+      face.style.transform = `rotateY(${i * 90}deg) translateZ(${halfW.toFixed(1)}px)`;
+    });
+  }
 
   function computeProgress() {
     const deckRect = deck.getBoundingClientRect();
@@ -58,43 +64,52 @@
     return clamp01((stickyTop - deckRect.top) / span);
   }
 
-  function updateSlides(P) {
-    let activeIdx = 0;
-    slides.forEach((slide, i) => {
-      const [inA, inB, outA, outB] = WINDOWS[i];
-      let ry = 0;
-      let tx = 0;
-      let tz = 0;
-      let op = 1;
-      let vis = true;
+  function computeCubeState(P) {
+    if (P < 0.09) return { angle: 0, turnT: 0, active: 0 };
+    if (P < 0.17) {
+      const t = easeInOut(range(P, 0.09, 0.17));
+      return { angle: t * 90, turnT: t, active: t < 0.5 ? 0 : 1 };
+    }
+    if (P < 0.42) return { angle: 90, turnT: 0, active: 1 };
+    if (P < 0.50) {
+      const t = easeInOut(range(P, 0.42, 0.50));
+      return { angle: 90 + t * 90, turnT: t, active: t < 0.5 ? 1 : 2 };
+    }
+    if (P < 0.71) return { angle: 180, turnT: 0, active: 2 };
+    if (P < 0.79) {
+      const t = easeInOut(range(P, 0.71, 0.79));
+      return { angle: 180 + t * 90, turnT: t, active: t < 0.5 ? 2 : 3 };
+    }
+    return { angle: 270, turnT: 0, active: 3 };
+  }
 
-      if (i > 0 && P < inA) {
-        ry = -62; tx = 58; tz = -180; op = 0; vis = false;
-      } else if (i > 0 && P < inB) {
-        const t = easeInOut(range(P, inA, inB));
-        ry = (1 - t) * -62;
-        tx = (1 - t) * 58;
-        tz = (1 - t) * -180;
-        op = t;
-      } else if (P >= outB) {
-        ry = 62; tx = -58; tz = -180; op = 0; vis = false;
-      } else if (P > outA) {
-        const t = easeInOut(range(P, outA, outB));
-        ry = t * 62;
-        tx = -t * 58;
-        tz = -t * 180;
-        op = 1 - t;
+  function updateCube(P) {
+    const { angle, turnT, active } = computeCubeState(P);
+    const pullBack = Math.sin(Math.PI * turnT) * Math.min(220, halfW * 0.32);
+
+    if (cube) {
+      cube.style.transform = `translateZ(${(-(halfW + pullBack)).toFixed(1)}px) rotateY(${(-angle).toFixed(2)}deg)`;
+    }
+
+    faces.forEach((face, i) => {
+      const delta = angle - i * 90;
+      const absD = Math.abs(delta);
+      const vis = absD < 94;
+      face.style.visibility = vis ? 'visible' : 'hidden';
+      face.style.pointerEvents = absD < 25 ? 'auto' : 'none';
+
+      const shade = shades[i];
+      if (shade) {
+        const amt = clamp01(absD / 90) * 0.24;
+        const leftAmt = delta > 0 ? amt * 0.3 : amt;
+        const rightAmt = delta > 0 ? amt : amt * 0.3;
+        shade.style.setProperty('--shade-l', leftAmt.toFixed(3));
+        shade.style.setProperty('--shade-r', rightAmt.toFixed(3));
       }
-
-      slide.style.transform = `translate3d(${tx.toFixed(2)}%, 0, ${tz.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg)`;
-      slide.style.opacity = op.toFixed(3);
-      slide.style.visibility = vis ? 'visible' : 'hidden';
-      slide.style.pointerEvents = op > 0.65 ? 'auto' : 'none';
-      if (op >= 0.5) activeIdx = i;
     });
 
     jumpBtns.forEach((btn, i) => {
-      btn.setAttribute('aria-current', i === activeIdx ? 'step' : 'false');
+      btn.setAttribute('aria-current', i === active ? 'step' : 'false');
     });
     if (progressFill) {
       progressFill.style.width = `${(P * 100).toFixed(2)}%`;
@@ -103,15 +118,19 @@
 
   function updateOrgCards(P) {
     const wins = [
-      [0.19, 0.26],
-      [0.26, 0.33],
-      [0.33, 0.40]
+      [0.18, 0.25],
+      [0.25, 0.32],
+      [0.32, 0.39]
     ];
     orgCards.forEach((card, i) => {
       const v = easeInOut(range(P, wins[i][0], wins[i][1]));
       card.style.setProperty('--lit', v.toFixed(3));
       card.classList.toggle('is-lit', v >= 0.55);
     });
+    if (mapRoute) {
+      const rt = easeInOut(range(P, 0.32, 0.40));
+      mapRoute.style.strokeDashoffset = (mapLen * (1 - rt)).toFixed(1);
+    }
   }
 
   function updateEnvelope(P) {
@@ -119,19 +138,23 @@
     const base = 0.51;
     envDocs.forEach((doc, i) => {
       const t = easeInOut(range(P, base + i * step, base + (i + 1) * step));
-      const dy = (1 - t) * -165;
+      const dy = (1 - t) * -170;
       const sc = 0.94 + 0.06 * t;
-      const op = clamp01(t * 2.8);
-      doc.setAttribute('transform', `translate(280 ${(220 + dy).toFixed(1)}) scale(${sc.toFixed(3)}) translate(-280 -220)`);
+      const op = clamp01(t * 2.6);
+      doc.setAttribute('transform', `translate(290 ${(220 + dy).toFixed(1)}) scale(${sc.toFixed(3)}) translate(-290 -220)`);
       doc.style.opacity = op.toFixed(3);
-      docPills[i]?.classList.toggle('is-checked', t >= 0.7);
+      docPills[i]?.classList.toggle('is-checked', t >= 0.72);
     });
 
+    const st = easeInOut(range(P, 0.685, 0.71));
     if (envSeal) {
-      const st = easeInOut(range(P, 0.685, 0.70));
-      envSeal.style.opacity = (0.35 + 0.65 * st).toFixed(3);
-      envSeal.setAttribute('transform', `translate(280 326) scale(${(0.84 + 0.16 * st).toFixed(3)}) translate(-280 -326)`);
+      envSeal.style.opacity = (0.38 + 0.62 * st).toFixed(3);
+      envSeal.setAttribute('transform', `translate(290 348) scale(${(0.84 + 0.16 * st).toFixed(3)}) translate(-290 -348)`);
       envSeal.classList.toggle('is-complete', st >= 0.55);
+    }
+    if (envHalo) {
+      envHalo.style.opacity = (st * 0.55).toFixed(3);
+      envHalo.setAttribute('transform', `translate(290 348) scale(${(0.75 + 0.35 * st).toFixed(3)}) translate(-290 -348)`);
     }
   }
 
@@ -142,57 +165,63 @@
         person.setAttribute('transform', 'translate(0 0)');
         return;
       }
-      const start = 0.79 + (i - 1) * 0.017;
+      const start = 0.80 + (i - 1) * 0.017;
       const t = easeInOut(range(P, start, start + 0.017));
       person.style.opacity = t.toFixed(3);
       person.setAttribute('transform', `translate(0 ${((1 - t) * 16).toFixed(1)})`);
     });
 
-    const gAppear = easeInOut(range(P, 0.875, 0.905));
-    const gLead = easeInOut(range(P, 0.905, 0.965));
-    const trailProg = easeInOut(range(P, 0.935, 0.975));
+    const gAppear = easeInOut(range(P, 0.885, 0.915));
+    const gLead = easeInOut(range(P, 0.915, 0.97));
+    const trailProg = easeInOut(range(P, 0.945, 0.985));
 
     if (guide) {
       guide.style.opacity = gAppear.toFixed(3);
       guide.setAttribute('transform', `translate(0 ${((1 - gAppear) * 16).toFixed(1)})`);
     }
     if (guideRock) {
-      const rOp = clamp01(gLead * 1.6);
-      guideRock.style.opacity = rOp.toFixed(3);
-      guideRock.setAttribute('transform', `translate(0 ${((1 - gLead) * 24).toFixed(1)})`);
+      guideRock.style.opacity = clamp01(gLead * 1.8).toFixed(3);
+      guideRock.setAttribute('transform', `translate(0 ${((1 - gLead) * 46).toFixed(1)})`);
     }
     if (guideStraight) {
-      guideStraight.style.opacity = clamp01(1 - gLead * 1.7).toFixed(3);
-      guideStraight.setAttribute('transform', `translate(${(gLead * 10).toFixed(1)} 0)`);
+      guideStraight.style.opacity = clamp01(1 - gLead * 1.75).toFixed(3);
+      guideStraight.setAttribute('transform', `translate(${(gLead * 12).toFixed(1)} 0)`);
     }
     if (guideLeader) {
-      guideLeader.style.opacity = clamp01((gLead - 0.12) / 0.68).toFixed(3);
+      guideLeader.style.opacity = clamp01((gLead - 0.14) / 0.65).toFixed(3);
     }
     if (guideTrail) {
       guideTrail.style.strokeDashoffset = (trailLen * (1 - trailProg)).toFixed(1);
       guideTrail.style.opacity = trailProg > 0.02 ? '1' : '0';
     }
+    if (guideStar) {
+      const sOp = clamp01((trailProg - 0.72) / 0.28);
+      guideStar.style.opacity = sOp.toFixed(3);
+    }
 
     if (groupStatus) {
       let label = '1 турист в группе';
-      if (P >= 0.92) label = 'Местный гид ведёт группу →';
-      else if (P >= 0.875) label = '6 туристов и местный гид';
-      else if (P >= 0.858) label = '6 туристов в группе';
-      else if (P >= 0.841) label = '5 туристов в группе';
-      else if (P >= 0.824) label = '4 туриста в группе';
-      else if (P >= 0.807) label = '3 туриста в группе';
-      else if (P >= 0.795) label = '2 туриста в группе';
+      if (P >= 0.93) label = 'Местный гид ведёт группу →';
+      else if (P >= 0.885) label = '6 туристов и местный гид';
+      else if (P >= 0.868) label = '6 туристов в группе';
+      else if (P >= 0.851) label = '5 туристов в группе';
+      else if (P >= 0.834) label = '4 туриста в группе';
+      else if (P >= 0.817) label = '3 туриста в группе';
+      else if (P >= 0.803) label = '2 туриста в группе';
       if (groupStatus.textContent !== label) groupStatus.textContent = label;
     }
   }
 
-  function render() {
-    raf = 0;
-    const P = computeProgress();
-    updateSlides(P);
+  function renderAt(P) {
+    updateCube(P);
     updateOrgCards(P);
     updateEnvelope(P);
     updateGroup(P);
+  }
+
+  function render() {
+    raf = 0;
+    renderAt(computeProgress());
   }
 
   function schedule() {
@@ -205,12 +234,15 @@
       const stickyHeight = sticky ? sticky.offsetHeight : innerHeight;
       const span = Math.max(1, deck.offsetHeight - stickyHeight);
       const deckAbsTop = deck.getBoundingClientRect().top + scrollY;
-      const targetY = deckAbsTop - stickyTop + ANCHORS[idx] * span;
-      scrollTo({ top: targetY, behavior: 'smooth' });
+      scrollTo({ top: deckAbsTop - stickyTop + ANCHORS[idx] * span, behavior: 'smooth' });
     });
   });
 
+  if (typeof ResizeObserver === 'function' && cube) {
+    new ResizeObserver(() => { measureCube(); schedule(); }).observe(cube);
+  }
   addEventListener('scroll', schedule, { passive: true });
-  addEventListener('resize', schedule);
+  addEventListener('resize', () => { measureCube(); schedule(); });
+  measureCube();
   render();
 })();
