@@ -170,6 +170,38 @@ function renderTour(site, tours, tour) {
           <div><p>${fmt(item.a)}</p></div>
         </details>`).join('\n');
 
+  const heroVisual = tour.concert
+    ? `        <figure class="concert-pass">
+          <div class="concert-pass-media">
+            <img src="../${esc(tour.concert.image)}" srcset="../${esc(tour.concert.image960)} 960w, ../${esc(tour.concert.image)} 1600w" sizes="(max-width: 899px) calc(100vw - 48px), 56vw" alt="${esc(tour.concert.alt)}" width="1600" height="900">
+          </div>
+          <figcaption class="concert-pass-stub">
+            <div><span>Событие</span><strong>${esc(tour.concert.event)}</strong></div>
+            <div><span>Город</span><strong>${esc(tour.concert.venue)}</strong></div>
+            <div><span>Билет</span><strong class="is-gold">${esc(tour.concert.ticket)}</strong></div>
+          </figcaption>
+        </figure>`
+    : `        <div class="globe" data-globe="${esc(tour.slug)}" data-label="${esc(tour.hero.globeAriaLabel)}"></div>`;
+
+  const routeIntro = tour.concert
+    ? `  <!-- Scroll route + 3D globe -->
+  <div class="wrap route-globe-band">
+    <div class="route-globe-copy">
+      <p class="eyebrow">Маршрут</p>
+      <h2>${esc(tour.route.title)}</h2>
+      <p class="lead route-lead">${esc(tour.route.lead)}</p>
+      <p class="scroll-hint" aria-hidden="true"><span></span>Листайте</p>
+    </div>
+    <div class="globe" data-globe="${esc(tour.slug)}" data-label="${esc(tour.hero.globeAriaLabel)}"></div>
+  </div>`
+    : `  <!-- Scroll route -->
+  <div class="wrap route-head">
+    <p class="eyebrow">Маршрут</p>
+    <h2>${esc(tour.route.title)}</h2>
+    <p class="lead route-lead">${esc(tour.route.lead)}</p>
+    <p class="scroll-hint" aria-hidden="true"><span></span>Листайте</p>
+  </div>`;
+
   return `<!doctype html>
 <html lang="ru">
 <head>
@@ -210,7 +242,7 @@ ${renderHeader(site, { isTour: true, waText: tour.waText, ctaLabel: 'WhatsApp' }
   </div>
 
   <!-- Hero -->
-  <section class="tour-hero">
+  <section class="tour-hero${tour.concert ? ' is-concert' : ''}">
     <div class="wrap" style="display:grid;gap:40px">
       <div class="hero-grid">
         <div class="hero-text">
@@ -226,7 +258,7 @@ ${renderHeader(site, { isTour: true, waText: tour.waText, ctaLabel: 'WhatsApp' }
           </div>
           <p class="hero-note">${esc(tour.hero.note)}</p>
         </div>
-        <div class="globe" data-globe="${esc(tour.slug)}" data-label="${esc(tour.hero.globeAriaLabel)}"></div>
+${heroVisual}
       </div>
 
       <dl class="keyfacts">
@@ -239,13 +271,7 @@ ${renderHeader(site, { isTour: true, waText: tour.waText, ctaLabel: 'WhatsApp' }
     </div>
   </section>
 
-  <!-- Scroll route -->
-  <div class="wrap route-head">
-    <p class="eyebrow">Маршрут</p>
-    <h2>${esc(tour.route.title)}</h2>
-    <p class="lead route-lead">${esc(tour.route.lead)}</p>
-    <p class="scroll-hint" aria-hidden="true"><span></span>Листайте</p>
-  </div>
+${routeIntro}
 
   <section class="route wrap" id="route" aria-label="Маршрут тура">
     <svg class="route-svg" aria-hidden="true">

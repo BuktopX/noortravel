@@ -2,12 +2,59 @@
 
 /* ---------- Hero (the globe itself is styled in styles.css) ---------- */
 .tour-hero .hero-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+.tour-hero.is-concert .hero-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.18fr); gap: 44px; align-items: center; }
 /* overflow-x: clip keeps globe labels near the edge from widening the page */
 .tour-hero { overflow-x: clip; }
+
+/* Collector's Ticket Frame for concert tour hero photos */
+.concert-pass {
+  margin: 0; padding: 12px; position: relative; overflow: hidden;
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: calc(var(--radius-photo) + 4px);
+  box-shadow: 0 28px 60px -36px rgba(19, 32, 58, .42);
+}
+.concert-pass-media {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden;
+  border-radius: calc(var(--radius-photo) - 6px);
+  background: var(--navy-deep);
+}
+.concert-pass-media img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center 20%;
+}
+.concert-pass-media::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(214, 180, 122, .28); pointer-events: none;
+}
+.concert-pass-stub {
+  position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 16px; margin-top: 12px; padding: 14px 14px 4px;
+  border-top: 1.5px dashed var(--line);
+}
+.concert-pass-stub::before, .concert-pass-stub::after {
+  content: ""; position: absolute; top: -9px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--ivory); border: 1px solid var(--line); pointer-events: none;
+}
+.concert-pass-stub::before { left: -21px; }
+.concert-pass-stub::after { right: -21px; }
+.concert-pass-stub span {
+  display: block; font-size: 13px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted);
+}
+.concert-pass-stub strong {
+  display: block; margin-top: 2px; font-size: 16px; font-weight: 600;
+  color: var(--ink); line-height: 1.3;
+}
+.concert-pass-stub strong.is-gold { color: var(--gold-text); }
 
 /* ---------- Scroll route ---------- */
 .route-head { display: grid; gap: 16px; justify-items: center; text-align: center; max-width: 760px; margin: 0 auto; padding-top: 104px; }
 .route-head .lead { margin: 0 auto; }
+.route-globe-band {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px; align-items: center; padding-top: 88px;
+}
+.route-globe-copy { display: grid; gap: 16px; justify-items: start; }
+.route-globe-band .globe { max-width: 520px; }
 .route-lead { font-family: var(--serif); font-weight: 500; font-size: clamp(21px, 2vw, 26px); line-height: 1.45; }
 .scroll-hint { display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 15px; color: var(--muted); }
 .scroll-hint span { width: 1.5px; height: 36px; background: linear-gradient(var(--gold), transparent); animation: hint 1.8s ease-in-out 3; }
@@ -150,7 +197,8 @@
 
 /* Same breakpoint as styles.css: phones, including short landscape phones */
 @media (max-width: 899px), (max-height: 500px) and (pointer: coarse) {
-  .tour-hero .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .tour-hero .hero-grid, .tour-hero.is-concert .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .route-globe-band { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 56px; }
   .tour-pill { display: none; }
   .departure { padding: 24px; }
   .route-head { padding-top: 64px; }
@@ -162,6 +210,9 @@
   .art-right .stop-text .btn { justify-self: start; }
   .scenery .stop-art { width: min(220px, 100%); }
   .landing-art, .art-right .landing-art { grid-column: 2; grid-row: 1; justify-self: start; width: min(320px, 100%); justify-items: start; }
+}
+@media (max-width: 560px) {
+  .concert-pass-stub { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

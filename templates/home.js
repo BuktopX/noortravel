@@ -11,18 +11,33 @@ const {
 } = require('./partials');
 
 function renderTourCard(site, tour) {
-  const srcset = tour.card.image960
-    ? ` srcset="${esc(tour.card.image960)} 960w, ${esc(tour.card.image)} ${tour.card.width}w" sizes="(max-width: 899px) calc(100vw - 48px), 50vw"`
-    : '';
   const bullets = (tour.card.bullets || [])
     .map((b) => `              <li>${fmt(b)}</li>`)
     .join('\n');
   const wa = waHref(site, tour.waText);
 
-  return `        <article class="journey">
-          <div class="journey-art">
+  let mediaHtml;
+  if (tour.concert) {
+    mediaHtml = `          <div class="journey-art is-concert-art">
+            <div class="concert-card-frame">
+              <img loading="lazy" src="${esc(tour.concert.image)}" srcset="${esc(tour.concert.image960)} 960w, ${esc(tour.concert.image)} 1600w" sizes="(max-width: 899px) calc(100vw - 68px), 46vw" alt="${esc(tour.concert.alt)}" width="1600" height="900">
+              <div class="concert-card-stub">
+                <span>${esc(tour.concert.event)}</span>
+                <span class="is-gold">${esc(tour.concert.ticket)}</span>
+              </div>
+            </div>
+          </div>`;
+  } else {
+    const srcset = tour.card.image960
+      ? ` srcset="${esc(tour.card.image960)} 960w, ${esc(tour.card.image)} ${tour.card.width}w" sizes="(max-width: 899px) calc(100vw - 48px), 50vw"`
+      : '';
+    mediaHtml = `          <div class="journey-art">
             <img loading="lazy" src="${esc(tour.card.image)}"${srcset} alt="${esc(tour.card.alt)}" width="${tour.card.width}" height="${tour.card.height}">
-          </div>
+          </div>`;
+  }
+
+  return `        <article class="journey${tour.concert ? ' is-concert' : ''}">
+${mediaHtml}
           <div class="journey-body">
             <span class="date-chip">${fmt(tour.datesShort)}</span>
             <h3>${esc(tour.name)}</h3>
@@ -82,7 +97,24 @@ function renderHome(site, tours) {
     sameAs: [contacts.instagramUrl]
   });
 
-  const tourCards = tours.map((t) => renderTourCard(site, t)).join('\n');
+  const authorTours = tours.filter((t) => t.category !== 'concert');
+  const concertTours = tours.filter((t) => t.category === 'concert');
+  const tourGroups = [];
+  if (authorTours.length) {
+    tourGroups.push(`      <div class="tour-group-head">
+        <h3>Авторские маршруты</h3>
+        <p>Небольшие группы, продуманная логистика и местные гиды.</p>
+      </div>
+${authorTours.map((t) => renderTourCard(site, t)).join('\n')}`);
+  }
+  if (concertTours.length) {
+    tourGroups.push(`      <div class="tour-group-head">
+        <h3>Концертные туры</h3>
+        <p>Живые выступления BTS и Stray Kids, билет на концерт и путешествие в одной программе.</p>
+      </div>
+${concertTours.map((t) => renderTourCard(site, t)).join('\n')}`);
+  }
+  const tourCards = tourGroups.join('\n');
   const soonBlock = renderSoonBlock(site);
 
   const whyItems = home.why.items.map((item) => {

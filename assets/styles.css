@@ -221,6 +221,13 @@ a.g-label:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 
 .ph-label strong { display: block; color: var(--ink); font-weight: 600; }
 
 /* Tour card: one wide card with the route illustration, the coming tours as rows below */
+.tour-group-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+  gap: 8px 32px; margin: 44px 0 24px; padding-bottom: 14px; border-bottom: 1px solid var(--line);
+}
+.section-head + .tour-group-head { margin-top: 0; }
+.tour-group-head h3 { font-size: 28px; }
+.tour-group-head p { color: var(--muted); font-size: 17px; }
 .journey {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
   background: var(--paper); border-radius: var(--radius-photo); overflow: hidden;
@@ -230,8 +237,24 @@ a.g-label:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 
 .journey + .journey { margin-top: 32px; }
 .journey-art { display: grid; place-items: center; min-height: 340px; padding: 24px; background: var(--ivory); }
 .journey-art img { width: 100%; height: auto; }
+.journey-art.is-concert-art { padding: 24px; background: var(--ivory); }
+.concert-card-frame {
+  width: 100%; background: var(--paper); border: 1px solid var(--line);
+  border-radius: calc(var(--radius-photo) - 4px); padding: 10px;
+  box-shadow: 0 20px 44px -30px rgba(19, 32, 58, .38);
+}
+.concert-card-frame img {
+  width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 20%;
+  border-radius: calc(var(--radius-photo) - 10px);
+}
+.concert-card-stub {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  margin-top: 10px; padding: 10px 8px 2px; border-top: 1px dashed var(--line);
+  font-size: 15px; font-weight: 600; color: var(--ink);
+}
+.concert-card-stub .is-gold { color: var(--gold-text); white-space: nowrap; }
 .journey-body { padding: 48px 48px 48px 16px; display: grid; gap: 16px; align-content: center; }
-.journey-body h3 { font-size: 46px; line-height: 1.05; }
+.journey-body h3 { font-size: clamp(32px, 3.2vw, 44px); line-height: 1.08; }
 .date-chip {
   justify-self: start; font-weight: 600; font-size: 16px;
   background: var(--sand); color: var(--ink); padding: 6px 14px; border-radius: 999px;
@@ -446,6 +469,7 @@ a.g-label:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 
   .why-art { width: min(70%, 280px); }
   .globe { max-width: 440px; }
   .journey-art { min-height: 0; padding: 24px 24px 0; }
+  .journey-art.is-concert-art { padding: 20px 20px 12px; }
   .journey-body { padding: 8px 24px 32px; }
   .journey-body h3 { font-size: 38px; }
   .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

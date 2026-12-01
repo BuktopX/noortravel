@@ -29,24 +29,45 @@ window.NOOR_GLOBE_SCENES = {
         "href": "tours/australia-nz.html"
       },
       {
-        "name": "Гонконг",
-        "lat": 22.32,
-        "lon": 114.17
+        "name": "Исландия",
+        "lat": 64.15,
+        "lon": -21.94,
+        "href": "tours/iceland.html"
       },
       {
-        "name": "Куала-Лумпур",
-        "lat": 3.14,
-        "lon": 101.69
+        "name": "BTS · КЛ и Бали",
+        "lat": -8.41,
+        "lon": 115.19,
+        "href": "tours/bts-malaysia.html"
+      },
+      {
+        "name": "BTS · Гонконг",
+        "lat": 22.32,
+        "lon": 114.17,
+        "href": "tours/bts-hongkong.html"
+      },
+      {
+        "name": "SKZ · Милан",
+        "lat": 45.46,
+        "lon": 9.19,
+        "href": "tours/skz-milan.html"
+      },
+      {
+        "name": "SKZ · Евротур",
+        "lat": 41.39,
+        "lon": 2.17,
+        "href": "tours/skz-europe.html"
+      },
+      {
+        "name": "SKZ · Сингапур",
+        "lat": 1.35,
+        "lon": 103.82,
+        "href": "tours/skz-singapore.html"
       },
       {
         "name": "Великобритания",
         "lat": 51.51,
         "lon": -0.13
-      },
-      {
-        "name": "Исландия",
-        "lat": 64.15,
-        "lon": -21.94
       }
     ]
   },
@@ -121,6 +142,190 @@ window.NOOR_GLOBE_SCENES = {
         "lat": -37.81,
         "lon": 144.96,
         "side": "left"
+      }
+    ]
+  },
+  "iceland": {
+    "finalT": 10,
+    "camera": {
+      "startLon": 52,
+      "endLon": 0,
+      "startLat": 42,
+      "endLat": 48,
+      "panSec": 6.5
+    },
+    "from": {
+      "name": "Алматы",
+      "lat": 43.24,
+      "lon": 76.89
+    },
+    "flight": {
+      "name": "Милан",
+      "lat": 45.46,
+      "lon": 9.19,
+      "side": "left"
+    },
+    "hops": [
+      {
+        "name": "Рейкьявик",
+        "lat": 64.15,
+        "lon": -21.94,
+        "side": "above"
+      },
+      {
+        "name": "Амстердам",
+        "lat": 52.37,
+        "lon": 4.9,
+        "side": "right"
+      }
+    ]
+  },
+  "bts-malaysia": {
+    "finalT": 10,
+    "camera": {
+      "startLon": 82,
+      "endLon": 104,
+      "startLat": 26,
+      "endLat": 6,
+      "panSec": 6.5
+    },
+    "from": {
+      "name": "Алматы",
+      "lat": 43.24,
+      "lon": 76.89
+    },
+    "flight": {
+      "name": "Куала-Лумпур",
+      "lat": 3.14,
+      "lon": 101.69,
+      "side": "left"
+    },
+    "hops": [
+      {
+        "name": "Бали",
+        "lat": -8.41,
+        "lon": 115.19,
+        "side": "right"
+      },
+      {
+        "name": "Сингапур",
+        "lat": 1.35,
+        "lon": 103.82,
+        "side": "below-left"
+      }
+    ]
+  },
+  "bts-hongkong": {
+    "finalT": 9.5,
+    "camera": {
+      "startLon": 86,
+      "endLon": 110,
+      "startLat": 34,
+      "endLat": 26,
+      "panSec": 6
+    },
+    "from": {
+      "name": "Алматы",
+      "lat": 43.24,
+      "lon": 76.89
+    },
+    "flight": {
+      "name": "Гонконг",
+      "lat": 22.32,
+      "lon": 114.17,
+      "side": "below-left"
+    },
+    "hops": [
+      {
+        "name": "Шанхай",
+        "lat": 31.23,
+        "lon": 121.47,
+        "side": "right"
+      }
+    ]
+  },
+  "skz-milan": {
+    "finalT": 9,
+    "camera": {
+      "startLon": 56,
+      "endLon": 18,
+      "startLat": 40,
+      "endLat": 42,
+      "panSec": 6
+    },
+    "from": {
+      "name": "Алматы",
+      "lat": 43.24,
+      "lon": 76.89
+    },
+    "flight": {
+      "name": "Милан",
+      "lat": 45.46,
+      "lon": 9.19,
+      "side": "left"
+    }
+  },
+  "skz-europe": {
+    "finalT": 10,
+    "camera": {
+      "startLon": 52,
+      "endLon": 10,
+      "startLat": 40,
+      "endLat": 42,
+      "panSec": 6.5
+    },
+    "from": {
+      "name": "Алматы",
+      "lat": 43.24,
+      "lon": 76.89
+    },
+    "flight": {
+      "name": "Барселона",
+      "lat": 41.39,
+      "lon": 2.17,
+      "side": "below-left"
+    },
+    "hops": [
+      {
+        "name": "Париж",
+        "lat": 48.86,
+        "lon": 2.35,
+        "side": "above-left"
+      },
+      {
+        "name": "Милан",
+        "lat": 45.46,
+        "lon": 9.19,
+        "side": "right"
+      }
+    ]
+  },
+  "skz-singapore": {
+    "finalT": 9.5,
+    "camera": {
+      "startLon": 82,
+      "endLon": 98,
+      "startLat": 26,
+      "endLat": 10,
+      "panSec": 6
+    },
+    "from": {
+      "name": "Алматы",
+      "lat": 43.24,
+      "lon": 76.89
+    },
+    "flight": {
+      "name": "Лангкави",
+      "lat": 6.35,
+      "lon": 99.8,
+      "side": "left"
+    },
+    "hops": [
+      {
+        "name": "Сингапур",
+        "lat": 1.35,
+        "lon": 103.82,
+        "side": "right"
       }
     ]
   }
