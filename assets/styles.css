@@ -279,16 +279,91 @@ a.g-label:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 
 .meta li { display: flex; gap: 10px; }
 .meta li::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: 11px; background: var(--gold); transform: rotate(45deg); }
 
-/* Why us: heading and art on one side, short icon rows on the other */
-.why { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 64px; align-items: center; }
-.why-art { width: min(100%, 340px); height: auto; margin: 8px auto 0; }
-.why-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 36px; }
-.why-list li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 20px; }
-.why-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--sand); color: var(--navy); display: grid; place-items: center; }
-.why-icon svg { width: 26px; height: 26px; }
-.why-list h3 { font-size: 25px; }
-.why-list p { margin-top: 6px; color: var(--muted); }
+/* 4D sideways-rotating presentation ("Почему Noor Travel") */
+.why-deck { position: relative; height: 480vh; }
+.why-sticky {
+  position: sticky; top: 84px; height: calc(100vh - 84px); min-height: 520px;
+  display: flex; align-items: center; overflow-x: clip; overflow-y: hidden;
+  padding: 28px 0 24px;
+}
+.why-viewport { width: 100%; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 20px; align-items: center; }
+.why-stage {
+  position: relative; width: 100%; height: 100%; min-height: 430px;
+  perspective: 1600px; transform-style: preserve-3d;
+}
+.why-slide {
+  position: absolute; inset: 0; display: grid; align-content: center; gap: 24px;
+  transform-style: preserve-3d; backface-visibility: hidden; will-change: transform, opacity;
+}
+.why-slide-head { display: grid; gap: 10px; max-width: 680px; }
+.why-slide-head h3 { font-size: clamp(28px, 3.6vw, 42px); }
+.why-intro-panel { display: grid; gap: 18px; max-width: 720px; }
+.why-scroll-cue { display: inline-flex; align-items: center; gap: 12px; font-size: 16px; color: var(--muted); }
+.why-scroll-cue span { width: 28px; height: 2px; background: var(--gold); }
+
+/* Slide 1: Organization cards (lit sequentially) */
+.why-org-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.why-org-card {
+  --lit: 0;
+  padding: 20px; border-radius: var(--radius-photo); background: var(--paper);
+  border: 1px solid var(--line); display: grid; gap: 10px; align-content: start;
+  opacity: calc(.42 + .58 * var(--lit));
+  filter: grayscale(calc(1 - var(--lit)));
+  transform: translateY(calc((1 - var(--lit)) * 10px));
+  transition: box-shadow .35s ease, border-color .35s ease;
+}
+.why-org-card.is-lit { border-color: var(--gold); box-shadow: 0 24px 48px -32px rgba(169, 131, 76, .52); }
+.why-org-art { aspect-ratio: 24 / 17; background: var(--ivory); border-radius: var(--radius); overflow: hidden; padding: 6px; }
+.why-org-art svg { width: 100%; height: 100%; }
+.why-org-card h4 { margin: 0; font-family: var(--serif); font-size: 23px; font-weight: 700; color: var(--ink); }
+.why-org-card p { font-size: 16px; color: var(--muted); line-height: 1.45; }
+
+/* Slide 2: Open envelope & 5 documents */
+.why-docs-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 36px; align-items: center; }
+.why-doc-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.why-doc-pill {
+  display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px;
+  background: var(--paper); border: 1px solid var(--line); font-size: 15px; font-weight: 500;
+  color: var(--muted); transition: background-color .25s, border-color .25s, color .25s;
+}
+.why-doc-pill svg { width: 15px; height: 15px; color: var(--gold-text); opacity: .35; transition: opacity .25s; }
+.why-doc-pill.is-checked { background: var(--sand); border-color: var(--gold); color: var(--ink); }
+.why-doc-pill.is-checked svg { opacity: 1; }
+.why-env-wrap { display: grid; place-items: center; }
+.why-env-svg { width: min(100%, 480px); height: auto; overflow: visible; }
+.env-seal.is-complete circle:first-child { fill: #D6B47A; }
+
+/* Slide 3: Small group + guide rising onto rock */
+.why-group-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 32px; }
+.why-group-status {
+  padding: 8px 16px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line);
+  font-size: 15px; font-weight: 600; color: var(--gold-text); white-space: nowrap;
+}
+.why-group-stage {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-photo);
+  padding: 18px 20px 10px;
+}
+.why-group-svg { width: 100%; height: auto; max-height: 310px; overflow: visible; }
+
+/* Deck bottom progress + chapter jumps */
+.why-controls { display: grid; gap: 12px; }
+.why-progress { height: 2px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.why-progress-fill { height: 100%; width: 0%; background: var(--gold); }
+.why-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.why-nav button {
+  min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--paper); color: var(--muted); font: 600 15px/1 var(--sans); cursor: pointer;
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+.why-nav button[aria-current="step"] { background: var(--navy); border-color: var(--navy); color: var(--on-navy); }
+.why-deck.is-reduced { height: auto; padding: 64px 0; }
+.why-deck.is-reduced .why-sticky { position: static; height: auto; min-height: 0; overflow: visible; }
+.why-deck.is-reduced .why-stage { min-height: 0; display: grid; gap: 56px; perspective: none; }
+.why-deck.is-reduced .why-slide { position: static; transform: none !important; opacity: 1 !important; visibility: visible !important; }
+.why-deck.is-reduced .why-controls { display: none; }
+
 .small-note { font-size: 16px; color: var(--muted); }
+.gallery-title { font-size: clamp(38px, 5vw, 58px); line-height: 1.1; }
 
 /* Steps: numbered navy circles on one gold line (vertical on small phones) */
 .section.paper { background: var(--paper); }
@@ -466,7 +541,21 @@ a.g-label:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 
   .hero-grid, .trust-grid, .cta-box, .included, .why { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .docs-panel { padding: 28px 24px; }
   .reviews { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .why-art { width: min(70%, 280px); }
+  .why-deck { height: 420vh; }
+  .why-sticky { top: 0; height: 100svh; min-height: 0; padding: 16px 0 86px; }
+  .why-viewport { gap: 12px; }
+  .why-stage { min-height: 0; }
+  .why-slide { gap: 14px; }
+  .why-org-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .why-org-card { grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto auto; gap: 2px 14px; padding: 12px; align-items: center; }
+  .why-org-art { grid-row: span 2; }
+  .why-org-card h4 { font-size: 19px; align-self: end; }
+  .why-org-card p { font-size: 14px; align-self: start; }
+  .why-docs-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .why-doc-pill { font-size: 13px; padding: 5px 10px; }
+  .why-env-svg { width: min(100%, 270px); }
+  .why-group-stage { padding: 10px; }
+  .why-nav button { min-height: 34px; padding: 0 11px; font-size: 13px; }
   .globe { max-width: 440px; }
   .journey-art { min-height: 0; padding: 24px 24px 0; }
   .journey-art.is-concert-art { padding: 20px 20px 12px; }

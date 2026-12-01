@@ -63,11 +63,6 @@ window.NOOR_GLOBE_SCENES = {
         "lat": 1.35,
         "lon": 103.82,
         "href": "tours/skz-singapore.html"
-      },
-      {
-        "name": "Великобритания",
-        "lat": 51.51,
-        "lon": -0.13
       }
     ]
   },
