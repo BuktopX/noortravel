@@ -21,7 +21,7 @@
   // With "reduce motion" on, show the finished route: everything lit, no moving vehicles
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let total = 0, dotLengths = [], sceneryLengths = [], railStart = 0, railLen = 0, ready = false;
+  let total = 0, dotLengths = [], sceneryLengths = [], railRuns = [], railLen = 0, ready = false;
   let ys = []; // height of the route sampled every STEP px of length, built once per layout
   const STEP = 4;
 
@@ -65,13 +65,28 @@
     dotLengths = pts.map(p => lengthAtY(p.y));
     dotLengths[0] = 0;
 
-    // Railway: the run of legs that leave a stop by train (Tokyo → Kyoto → Nara → Osaka)
-    const trainLegs = stops.map((li, i) => li.dataset.vehicleAfter === 'train' ? i : -1).filter(i => i >= 0);
-    if (trainLegs.length) {
-      const r0 = trainLegs[0], r1 = trainLegs[trainLegs.length - 1];
-      const railD = `M${pts[r0].x} ${pts[r0].y}` + segs.slice(r0, r1 + 1).join('');
-      railPaths.forEach(p => p.setAttribute('d', railD));
-      railStart = dotLengths[r0];
+    // Railways: group contiguous stop legs that leave by train into independent rail runs
+    const runIndices = [];
+    let currentRun = [];
+    stops.forEach((li, i) => {
+      if (li.dataset.vehicleAfter === 'train' && i < segs.length) {
+        currentRun.push(i);
+      } else if (currentRun.length) {
+        runIndices.push(currentRun);
+        currentRun = [];
+      }
+    });
+    if (currentRun.length) runIndices.push(currentRun);
+
+    railRuns = [];
+    if (runIndices.length) {
+      let combinedD = '';
+      runIndices.forEach((run) => {
+        const r0 = run[0], r1 = run[run.length - 1];
+        combinedD += `M${pts[r0].x} ${pts[r0].y}` + segs.slice(r0, r1 + 1).join('');
+        railRuns.push({ startLen: dotLengths[r0], endLen: dotLengths[r1 + 1], len: dotLengths[r1 + 1] - dotLengths[r0] });
+      });
+      railPaths.forEach(p => p.setAttribute('d', combinedD));
       railLen = railDone.getTotalLength();
       railDone.style.strokeDasharray = `${railLen} ${railLen}`;
     }
@@ -99,7 +114,8 @@
     wrap.style.display = reduceMotion ? 'none' : '';
     placeAt(wrap, len, false);
     done.style.strokeDashoffset = total - len;
-    railDone.style.strokeDashoffset = railLen - Math.min(railLen, Math.max(0, len - railStart));
+    const doneRail = railRuns.reduce((sum, r) => sum + Math.min(r.len, Math.max(0, len - r.startLen)), 0);
+    railDone.style.strokeDashoffset = Math.max(0, railLen - doneRail);
 
     let reached = 0;
     stops.forEach((li, i) => {
@@ -111,10 +127,11 @@
 
     const kind = PLANE_ONLY ? 'plane' : (stops[reached].dataset.vehicleAfter || 'plane');
     plane.classList.toggle('is-hidden', kind !== 'plane');
-    // Each car shows only while it is on the railway, so the train rolls out of Tokyo and into Osaka
+    // Each car shows only while it is inside any railway run
     cars.forEach(car => {
       const l = len - Number(car.dataset.offset);
-      const onRails = !reduceMotion && kind === 'train' && l >= railStart && l <= railStart + railLen;
+      const inRun = railRuns.some(r => l >= r.startLen && l <= r.endLen);
+      const onRails = !reduceMotion && kind === 'train' && inRun;
       car.classList.toggle('is-hidden', !onRails);
       if (onRails) placeAt(car, l, car.dataset.flip === '1');
     });

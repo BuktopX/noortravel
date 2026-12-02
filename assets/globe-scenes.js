@@ -23,6 +23,12 @@ window.NOOR_GLOBE_SCENES = {
         "href": "tours/japan.html"
       },
       {
+        "name": "Япония + Корея",
+        "lat": 37.57,
+        "lon": 126.98,
+        "href": "tours/japan-korea.html"
+      },
+      {
         "name": "Австралия",
         "lat": -33.87,
         "lon": 151.21,
@@ -51,12 +57,6 @@ window.NOOR_GLOBE_SCENES = {
         "lat": 45.46,
         "lon": 9.19,
         "href": "tours/skz-milan.html"
-      },
-      {
-        "name": "SKZ · Евротур",
-        "lat": 41.39,
-        "lon": 2.17,
-        "href": "tours/skz-europe.html"
       },
       {
         "name": "SKZ · Сингапур",
@@ -104,6 +104,47 @@ window.NOOR_GLOBE_SCENES = {
       ]
     ],
     "trainLabel": "Киото · Нара · Осака"
+  },
+  "japan-korea": {
+    "finalT": 10,
+    "camera": {
+      "startLon": 68,
+      "endLon": 118,
+      "startLat": 36,
+      "endLat": 35,
+      "panSec": 6.5
+    },
+    "from": {
+      "name": "Алматы",
+      "lat": 43.24,
+      "lon": 76.89
+    },
+    "flight": {
+      "name": "Токио",
+      "lat": 35.68,
+      "lon": 139.69,
+      "side": "right"
+    },
+    "hops": [
+      {
+        "name": "Осака",
+        "lat": 34.69,
+        "lon": 135.5,
+        "side": "below-left"
+      },
+      {
+        "name": "Пусан",
+        "lat": 35.18,
+        "lon": 129.07,
+        "side": "below-left"
+      },
+      {
+        "name": "Сеул",
+        "lat": 37.57,
+        "lon": 126.98,
+        "side": "left"
+      }
+    ]
   },
   "australia-nz": {
     "finalT": 10,
@@ -240,27 +281,6 @@ window.NOOR_GLOBE_SCENES = {
     ]
   },
   "skz-milan": {
-    "finalT": 9,
-    "camera": {
-      "startLon": 56,
-      "endLon": 18,
-      "startLat": 40,
-      "endLat": 42,
-      "panSec": 6
-    },
-    "from": {
-      "name": "Алматы",
-      "lat": 43.24,
-      "lon": 76.89
-    },
-    "flight": {
-      "name": "Милан",
-      "lat": 45.46,
-      "lon": 9.19,
-      "side": "left"
-    }
-  },
-  "skz-europe": {
     "finalT": 10,
     "camera": {
       "startLon": 52,

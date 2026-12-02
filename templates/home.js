@@ -37,12 +37,16 @@ function renderTourCard(site, tour) {
           </div>`;
   }
 
+  const tariffsHtml = tour.tariffs && tour.tariffs.length
+    ? `\n            <div class="card-tariffs">${tour.tariffs.map((t) => `<span>${esc(t.shortName || t.name)} · ${fmt(t.priceShort)}</span>`).join('')}</div>`
+    : '';
+
   return `        <article class="journey${tour.concert ? ' is-concert' : ''}">
 ${mediaHtml}
           <div class="journey-body">
             <span class="date-chip">${fmt(tour.datesShort)}</span>
             <h3>${esc(tour.name)}</h3>
-            <p class="card-route">${esc(tour.routeLine)}</p>
+            <p class="card-route">${esc(tour.routeLine)}</p>${tariffsHtml}
             <ul class="meta">
 ${bullets}
             </ul>
@@ -65,9 +69,9 @@ function renderSoonBlock(site) {
           <div class="soon-head">
             <div>
               <p class="eyebrow">Скоро</p>
-              <h3 id="soon-title">Готовим новые туры</h3>
+              <h3 id="soon-title">Новое направление</h3>
             </div>
-            <p>Даты и программы появятся здесь. Напишите нам — сообщим первыми.</p>
+            <p>Даты и программа появятся здесь. Напишите нам — сообщим первыми.</p>
           </div>
           <ul class="soon-list">
 ${items}

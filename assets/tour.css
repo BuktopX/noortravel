@@ -151,6 +151,39 @@
   background: radial-gradient(circle, rgba(242, 212, 155, .45) 0%, rgba(246, 241, 232, 0) 68%);
 }
 
+/* ---------- Tariffs (multi-package tours) ---------- */
+.tariffs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px; }
+.tariff-card {
+  background: var(--ivory); border: 1.5px solid var(--line); border-radius: var(--radius-photo);
+  padding: 16px; display: grid; gap: 18px; align-content: start;
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+.tariff-card.is-selected {
+  background: #FFFDF8; border-color: var(--gold);
+  box-shadow: 0 26px 54px -34px rgba(169, 131, 76, .48);
+}
+.tariff-media {
+  aspect-ratio: 16 / 9; overflow: hidden; border-radius: calc(var(--radius-photo) - 8px);
+  background: var(--navy-deep);
+}
+.tariff-media img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.tariff-body { padding: 4px 12px 14px; display: grid; gap: 12px; align-content: start; }
+.tariff-badge {
+  justify-self: start; padding: 5px 12px; border-radius: 999px;
+  background: var(--sand); color: var(--gold-text); font-size: 13px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase;
+}
+.tariff-card.is-selected .tariff-badge { background: var(--navy); color: var(--on-navy); }
+.tariff-body h3 { font-size: 30px; line-height: 1.12; }
+.tariff-dates { font-size: 16px; font-weight: 600; color: var(--gold-text); }
+.tariff-price { font-family: var(--serif); font-size: 30px; font-weight: 700; color: var(--ink); line-height: 1.1; }
+.stop-tariff-badge {
+  display: inline-block; margin-left: 8px; padding: 3px 10px; border-radius: 999px;
+  background: var(--sand); border: 1px solid var(--line); color: var(--ink);
+  font-size: 12px; letter-spacing: .04em; vertical-align: middle;
+}
+.departure + .departure { margin-top: 16px; }
+
 /* ---------- Hotels ---------- */
 .split-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 48px; margin-bottom: 36px; }
 .split-head .lead { max-width: 460px; }

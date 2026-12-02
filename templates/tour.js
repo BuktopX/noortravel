@@ -68,6 +68,7 @@ function renderRouteStop(site, tour, stop) {
   }
 
   const subtitle = stop.subtitleCode ? `<small aria-hidden="true">${esc(stop.subtitleCode)}</small>` : '';
+  const tariffBadge = stop.tariffBadge ? ` <span class="stop-tariff-badge">${esc(stop.tariffBadge)}</span>` : '';
   const metaLine = stop.meta ? `\n          <p class="meta-line">${fmt(stop.meta)}</p>` : '';
   const tags = stop.tags && stop.tags.length
     ? `\n          <ul class="tags">${stop.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`
@@ -80,11 +81,53 @@ function renderRouteStop(site, tour, stop) {
           <img src="../${esc(stop.image)}" alt="" loading="lazy" onerror="this.parentElement.classList.add('no-art'); this.remove()">
         </figure>
         <div class="stop-text">
-          <p class="eyebrow">${esc(stop.eyebrow)}</p>
+          <p class="eyebrow">${esc(stop.eyebrow)}${tariffBadge}</p>
           <h2>${esc(stop.title)}${subtitle}</h2>${metaLine}
           <p>${esc(stop.text)}</p>${tags}
         </div>
       </li>`;
+}
+
+function renderTariffs(site, tour) {
+  if (!tour.tariffs || !tour.tariffs.length) return '';
+  const cards = tour.tariffs.map((t, idx) => {
+    const wa = waHref(site, t.waText || tour.waText);
+    const media = t.image
+      ? `\n          <div class="tariff-media"><img loading="lazy" src="../${esc(t.image)}"${t.image960 ? ` srcset="../${esc(t.image960)} 960w, ../${esc(t.image)} 1600w" sizes="(max-width: 899px) calc(100vw - 64px), 44vw"` : ''} alt="${esc(t.alt || t.name)}" width="1600" height="900"></div>`
+      : '';
+    const bullets = (t.bullets || []).map((b) => `            <li>${fmt(b)}</li>`).join('\n');
+    const pillName = `${t.shortName || t.name} · ${t.datesShort}`;
+    const pillMeta = `${t.priceShort} · ${t.ticketLabel || tour.groupLabel}`;
+    return `        <article class="tariff-card${idx === 0 ? ' is-selected' : ''}" data-tariff-id="${esc(t.id)}" data-pill-name="${esc(pillName)}" data-pill-meta="${esc(pillMeta)}" data-wa="${esc(t.waText || tour.waText)}">${media}
+          <div class="tariff-body">
+            <span class="tariff-badge">${esc(t.badge)}</span>
+            <h3>${esc(t.name)}</h3>
+            <p class="tariff-dates">${fmt(t.datesFull)} · ${esc(t.routeLine)}</p>
+            <p class="tariff-price">${fmt(t.priceLabel)}</p>
+            <ul class="meta">
+${bullets}
+            </ul>
+            <div class="actions">
+              <a class="btn btn-primary" data-wa="${esc(t.waText || tour.waText)}" href="${esc(wa)}" target="_blank" rel="noopener">${ICONS.whatsapp}Выбрать тариф</a>
+              <button type="button" class="btn btn-ghost tariff-select">Отметить</button>
+            </div>
+          </div>
+        </article>`;
+  }).join('\n');
+
+  return `  <!-- Tariffs -->
+  <section class="section paper tariffs-section" id="tariffs" aria-labelledby="tariffs-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Варианты участия</p>
+        <h2 id="tariffs-title">${esc(tour.tariffsTitle || 'Два формата на один концерт')}</h2>
+        ${tour.tariffsLead ? `<p class="lead">${esc(tour.tariffsLead)}</p>` : ''}
+      </div>
+      <div class="tariffs-grid">
+${cards}
+      </div>
+    </div>
+  </section>\n\n`;
 }
 
 function renderHotels(tour) {
@@ -202,6 +245,20 @@ function renderTour(site, tours, tour) {
     <p class="scroll-hint" aria-hidden="true"><span></span>Листайте</p>
   </div>`;
 
+  const departureRows = tour.tariffs && tour.tariffs.length
+    ? tour.tariffs.map((t) => `      <div class="departure">
+        <div><span>Тариф · ${esc(t.shortName || t.name)}</span><strong class="departure-date">${fmt(t.datesShort)}</strong></div>
+        <div><span>Вылет</span><strong>${esc(t.departureLabel || tour.departureLabel)}</strong></div>
+        <div><span>Стоимость</span><strong>${fmt(t.priceLabel)}</strong></div>
+        <a class="btn btn-primary" data-wa="${esc(t.waText || tour.waText)}" href="${esc(waHref(site, t.waText || tour.waText))}" target="_blank" rel="noopener">Получить программу</a>
+      </div>`).join('\n')
+    : `      <div class="departure">
+        <div><span>Даты</span><strong class="departure-date">${fmt(tour.datesFull)}</strong></div>
+        <div><span>Вылет</span><strong>${esc(tour.departureLabel)}</strong></div>
+        <div><span>Стоимость</span><strong>${fmt(tour.priceLabel)}</strong></div>${spotsHtml}
+        <a class="btn btn-primary" data-wa="${esc(tour.waText)}" href="${esc(wa)}" target="_blank" rel="noopener">Получить программу</a>
+      </div>`;
+
   return `<!doctype html>
 <html lang="ru">
 <head>
@@ -254,7 +311,7 @@ ${renderHeader(site, { isTour: true, waText: tour.waText, ctaLabel: 'WhatsApp' }
               ${ICONS.whatsapp}
               Получить программу
             </a>
-            <a class="btn btn-ghost" href="#route">Смотреть маршрут</a>
+            <a class="btn btn-ghost" href="${tour.tariffs && tour.tariffs.length ? '#tariffs' : '#route'}">${tour.tariffs && tour.tariffs.length ? 'Сравнить тарифы' : 'Смотреть маршрут'}</a>
           </div>
           <p class="hero-note">${esc(tour.hero.note)}</p>
         </div>
@@ -271,7 +328,7 @@ ${heroVisual}
     </div>
   </section>
 
-${routeIntro}
+${renderTariffs(site, tour)}${routeIntro}
 
   <section class="route wrap" id="route" aria-label="Маршрут тура">
     <svg class="route-svg" aria-hidden="true">
@@ -353,12 +410,7 @@ ${fitConsider}
         <p class="eyebrow">Даты и места</p>
         <h2 id="dates-title">Ближайший выезд</h2>
       </div>
-      <div class="departure">
-        <div><span>Даты</span><strong class="departure-date">${fmt(tour.datesFull)}</strong></div>
-        <div><span>Вылет</span><strong>${esc(tour.departureLabel)}</strong></div>
-        <div><span>Стоимость</span><strong>${fmt(tour.priceLabel)}</strong></div>${spotsHtml}
-        <a class="btn btn-primary" data-wa="${esc(tour.waText)}" href="${esc(wa)}" target="_blank" rel="noopener">Получить программу</a>
-      </div>${termsHtml}
+${departureRows}${termsHtml}
     </div>
   </section>
 

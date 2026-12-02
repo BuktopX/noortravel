@@ -66,3 +66,24 @@ document.querySelectorAll('[data-carousel]').forEach((carousel) => {
   addEventListener('resize', refresh);
   refresh();
 });
+
+// Tariff selection on multi-tariff tour pages updates the floating summary pill and highlights the chosen card
+const tariffCards = [...document.querySelectorAll('.tariff-card')];
+if (tariffCards.length && pill) {
+  const pillName = pill.querySelector('.tour-pill-name');
+  const pillMeta = pill.querySelector('.tour-pill-meta');
+  const pillBtn = pill.querySelector('.btn');
+  tariffCards.forEach((card) => {
+    const pick = card.querySelector('.tariff-select');
+    if (!pick) return;
+    pick.addEventListener('click', () => {
+      tariffCards.forEach((c) => c.classList.toggle('is-selected', c === card));
+      if (pillName && card.dataset.pillName) pillName.textContent = card.dataset.pillName;
+      if (pillMeta && card.dataset.pillMeta) pillMeta.textContent = card.dataset.pillMeta;
+      if (pillBtn && card.dataset.wa) {
+        pillBtn.dataset.wa = card.dataset.wa;
+        pillBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(card.dataset.wa)}`;
+      }
+    });
+  });
+}

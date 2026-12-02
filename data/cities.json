@@ -5,6 +5,8 @@
   "kyoto": { "name": "Киото", "lat": 35.01, "lon": 135.77, "code": "京都" },
   "nara": { "name": "Нара", "lat": 34.69, "lon": 135.80, "code": "奈良" },
   "osaka": { "name": "Осака", "lat": 34.69, "lon": 135.50, "code": "大阪" },
+  "busan": { "name": "Пусан", "lat": 35.18, "lon": 129.07, "code": "PUS" },
+  "seoul": { "name": "Сеул", "lat": 37.57, "lon": 126.98, "code": "ICN" },
   "sydney": { "name": "Сидней", "lat": -33.87, "lon": 151.21, "code": "SYD" },
   "wellington": { "name": "Веллингтон", "lat": -41.29, "lon": 174.78, "code": "WLG" },
   "melbourne": { "name": "Мельбурн", "lat": -37.81, "lon": 144.96, "code": "MEL" },
