@@ -21,7 +21,7 @@
   "milan": { "name": "Милан", "lat": 45.46, "lon": 9.19, "code": "MXP" },
   "reykjavik": { "name": "Рейкьявик", "lat": 64.15, "lon": -21.94, "code": "KEF" },
   "amsterdam": { "name": "Амстердам", "lat": 52.37, "lon": 4.90, "code": "AMS" },
-  "uk": { "name": "Великобритания", "lat": 51.51, "lon": -0.13, "code": "LON" },
+  "uk": { "name": "Великобритания", "nameKz": "Ұлыбритания", "lat": 51.51, "lon": -0.13, "code": "LON" },
   "london": { "name": "Лондон", "lat": 51.51, "lon": -0.13, "code": "LON" },
   "edinburgh": { "name": "Эдинбург", "lat": 55.95, "lon": -3.19, "code": "EDI" },
   "dublin": { "name": "Дублин", "lat": 53.35, "lon": -6.26, "code": "DUB" },

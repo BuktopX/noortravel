@@ -28,63 +28,70 @@ const ICONS = {
   plane: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>'
 };
 
-function renderHeader(site, { isTour = false, waText, ctaLabel = 'WhatsApp' }) {
-  const prefix = isTour ? '../' : '';
-  const navPrefix = isTour ? '../index.html' : '';
-  const langSoon = site.showKazakhSoon
-    ? '\n        <span class="soon" title="Казахская версия в работе">KZ</span>'
-    : '';
+function renderHeader(site, {
+  assetPrefix = '',
+  homeHref = 'index.html',
+  navPrefix = '',
+  waText,
+  ctaLabel,
+  lang = 'ru',
+  altUrls,
+  i18n
+}) {
+  const nav = i18n.nav;
+  const label = ctaLabel || nav.cta;
+  const switcher = lang === 'kk'
+    ? `<a href="${esc(altUrls.ru)}" hreflang="ru" lang="ru">RU</a>\n        <span aria-current="true">KZ</span>`
+    : `<span aria-current="true">RU</span>\n        <a href="${esc(altUrls.kk)}" hreflang="kk" lang="kk">KZ</a>`;
+
   return `<header class="site-header">
   <div class="wrap header-row">
-    <a class="logo" href="${prefix}index.html" aria-label="${esc(site.brand.name)} — на главную">
-      <img src="${prefix}assets/logo/logo-light-bg.svg" alt="${esc(site.brand.name)}" width="128" height="60">
+    <a class="logo" href="${esc(homeHref)}" aria-label="${esc(site.brand.name)} ${esc(nav.homeAria)}">
+      <img src="${esc(assetPrefix)}assets/logo/logo-light-bg.svg" alt="${esc(site.brand.name)}" width="128" height="60">
     </a>
-    <nav class="main-nav" aria-label="Основное меню">
-      <a href="${navPrefix}#tours">Туры</a>
-      <a href="${navPrefix}#how">Как это работает</a>
-      <a href="${navPrefix}#about">О нас</a>
-      <a href="${navPrefix}#contacts">Контакты</a>
+    <nav class="main-nav" aria-label="${esc(nav.aria)}">
+      <a href="${esc(navPrefix)}#tours">${esc(nav.tours)}</a>
+      <a href="${esc(navPrefix)}#how">${esc(nav.how)}</a>
+      <a href="${esc(navPrefix)}#about">${esc(nav.about)}</a>
+      <a href="${esc(navPrefix)}#contacts">${esc(nav.contacts)}</a>
     </nav>
     <div class="header-tools">
       <a class="phone-link" data-tel href="tel:${esc(site.contacts.phone)}">${esc(site.contacts.phoneDisplay)}</a>
-      <div class="lang" role="group" aria-label="Язык сайта">
-        <span aria-current="true">RU</span>${langSoon}
+      <div class="lang" role="group" aria-label="${esc(nav.langAria)}">
+        ${switcher}
       </div>
       <a class="btn btn-primary header-cta" data-wa="${esc(waText)}" href="${esc(waHref(site, waText))}" target="_blank" rel="noopener">
         ${ICONS.whatsapp}
-        ${esc(ctaLabel)}
+        ${esc(label)}
       </a>
     </div>
   </div>
 </header>`;
 }
 
-function renderFooter(site, tours, { isTour = false, waText }) {
-  const prefix = isTour ? '../' : '';
-  const tourPrefix = isTour ? '' : 'tours/';
-  const navPrefix = isTour ? '../index.html' : '';
+function renderFooter(site, tours, { assetPrefix = '', tourPrefix = 'tours/', navPrefix = '', waText, i18n }) {
   const tourLinks = tours
-    .map((t) => `          <li><a href="${tourPrefix}${esc(t.slug)}.html">${esc(t.name)}, ${esc(t.datesShort)}</a></li>`)
+    .map((t) => `          <li><a href="${esc(tourPrefix)}${esc(t.slug)}.html">${esc(t.name)}, ${esc(t.datesShort)}</a></li>`)
     .join('\n');
   const soonItem = site.home.footerSoonLabel
-    ? `\n          <li><a href="${navPrefix}#soon">${esc(site.home.footerSoonLabel)}</a></li>`
+    ? `\n          <li><a href="${esc(navPrefix)}#soon">${esc(site.home.footerSoonLabel)}</a></li>`
     : '';
 
   return `<footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
       <div>
-        <img src="${prefix}assets/logo/logo-dark-bg.svg" alt="${esc(site.brand.name)}" width="152" height="72">
+        <img src="${esc(assetPrefix)}assets/logo/logo-dark-bg.svg" alt="${esc(site.brand.name)}" width="152" height="72">
         <p>${esc(site.brand.tagline)}</p>
       </div>
       <div>
-        <h3>Туры</h3>
+        <h3>${esc(i18n.footer.tours)}</h3>
         <ul>
 ${tourLinks}${soonItem}
         </ul>
       </div>
       <div>
-        <h3>Связаться</h3>
+        <h3>${esc(i18n.footer.contact)}</h3>
         <ul>
           <li><a data-wa="${esc(waText)}" href="${esc(waHref(site, waText))}" target="_blank" rel="noopener">WhatsApp</a></li>
           <li><a data-tel href="tel:${esc(site.contacts.phone)}">${esc(site.contacts.phoneDisplay)}</a></li>
@@ -98,15 +105,15 @@ ${tourLinks}${soonItem}
 </footer>`;
 }
 
-function renderContactBar(site, { waText }) {
-  return `<nav class="contact-bar" aria-label="Связаться">
+function renderContactBar(site, { waText, i18n }) {
+  return `<nav class="contact-bar" aria-label="${esc(i18n.actions.contactBarAria)}">
   <a class="btn btn-primary" data-wa="${esc(waText)}" href="${esc(waHref(site, waText))}" target="_blank" rel="noopener">
     ${ICONS.whatsapp}
     WhatsApp
   </a>
   <a class="btn btn-ghost" data-tel href="tel:${esc(site.contacts.phone)}">
     ${ICONS.phone}
-    Позвонить
+    ${esc(i18n.actions.call)}
   </a>
 </nav>`;
 }

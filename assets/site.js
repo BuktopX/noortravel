@@ -49,7 +49,10 @@ document.querySelectorAll('[data-carousel]').forEach((carousel) => {
     // Only touch the (aria-live) counter when the photo changes, so screen readers announce it once
     if (count && i !== shown) {
       count.textContent = `${pad(i + 1)} / ${pad(slides.length)}`;
-      count.setAttribute('aria-label', `Фото ${i + 1} из ${slides.length}`);
+      const ariaTxt = document.documentElement.lang === 'kk'
+        ? `${slides.length} фотоның ${i + 1}-сі`
+        : `Фото ${i + 1} из ${slides.length}`;
+      count.setAttribute('aria-label', ariaTxt);
       shown = i;
     }
     if (prev) prev.disabled = track.scrollLeft <= 2;

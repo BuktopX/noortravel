@@ -1,7 +1,8 @@
 const { esc, ICONS } = require('./partials');
 
-function renderWhy(site) {
+function renderWhy(site, i18n) {
   const { home } = site;
+  const w = i18n.why;
   const items = (home.why && home.why.items) || [];
   const orgItem = items[0] || {
     title: 'Мы берём организацию на себя',
@@ -223,12 +224,9 @@ function renderWhy(site) {
     </g>
   </svg>`;
 
-  const orgCards = [
-    { title: 'Отели', desc: 'Проверенные отели с удобным расположением и завтраками.', svg: hotelSvg },
-    { title: 'Билеты и перелёты', desc: 'Авиарейсы, поезда и входные билеты оформлены заранее.', svg: ticketsSvg },
-    { title: 'Программа по дням', desc: 'Выверенный маршрут, трансферы и комфортный темп.', svg: routeSvg }
-  ].map((card, i) => `              <article class="why-org-card" data-org-card="${i}">
-                <div class="why-org-art">${card.svg}</div>
+  const orgSvgs = [hotelSvg, ticketsSvg, routeSvg];
+  const orgCards = w.orgCards.map((card, i) => `              <article class="why-org-card" data-org-card="${i}">
+                <div class="why-org-art">${orgSvgs[i]}</div>
                 <div class="why-org-copy">
                   <span class="why-org-num">0${i + 1}</span>
                   <h4>${esc(card.title)}</h4>
@@ -236,7 +234,7 @@ function renderWhy(site) {
                 </div>
               </article>`).join('\n');
 
-  const docLabels = ['Загранпаспорт', 'Анкета', 'Авиа и отели', 'Справки', 'Страховка'];
+  const docLabels = w.docLabels;
   const docPills = docLabels.map((lbl, i) => `              <span class="why-doc-pill" data-doc-pill="${i}">${ICONS.check}${esc(lbl)}</span>`).join('\n');
 
   const envelopeSvg = `<svg class="why-env-svg" viewBox="0 0 580 460" fill="none" stroke="#13203A" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -277,7 +275,7 @@ function renderWhy(site) {
           <rect x="172" y="118" width="112" height="172" rx="6" fill="#FFFDF8" stroke-width="1.6"/>
           <rect x="172" y="118" width="112" height="22" rx="6 6 0 0" fill="#ECE2CE" stroke="none"/>
           <path d="M172 140H284" stroke-width="1"/>
-          <text x="228" y="132" text-anchor="middle" fill="#13203A" stroke="none" font-family="Golos Text,sans-serif" font-size="6.8" font-weight="700" letter-spacing=".7">ВИЗОВАЯ АНКЕТА</text>
+          <text x="228" y="132" text-anchor="middle" fill="#13203A" stroke="none" font-family="Golos Text,sans-serif" font-size="6.4" font-weight="700" letter-spacing=".5">${esc(w.visaFormSvg)}</text>
           <rect x="184" y="150" width="28" height="36" rx="3" fill="#DDE8F2" stroke-width="1.1"/>
           <circle cx="198" cy="164" r="5" fill="#13203A" stroke="none" opacity=".3"/>
           <path d="M190 182C190 175 206 175 206 182" fill="#13203A" stroke="none" opacity=".3"/>
@@ -614,14 +612,14 @@ function renderWhy(site) {
                 <div class="why-cover-copy">
                   <p class="eyebrow">${esc(home.why.eyebrow)}</p>
                   <h2 id="why-title">${esc(home.why.title)}</h2>
-                  <p class="lead">От отелей и билетов до подачи документов и сопровождения на месте — каждый этап собран так, чтобы вы отдыхали.</p>
+                  <p class="lead">${esc(w.coverLead)}</p>
                   <hr class="rule">
                   <div class="why-cover-chapters">
-                    <span>01 Организация</span>
-                    <span>02 Документы</span>
-                    <span>03 Группа и гид</span>
+                    <span>${esc(w.chapters[0])}</span>
+                    <span>${esc(w.chapters[1])}</span>
+                    <span>${esc(w.chapters[2])}</span>
                   </div>
-                  <p class="why-scroll-cue"><span aria-hidden="true"></span>Листайте вниз — грань повернётся</p>
+                  <p class="why-scroll-cue"><span aria-hidden="true"></span>${esc(w.scrollCue)}</p>
                 </div>
                 <div class="why-face-shade" aria-hidden="true"></div>
               </article>
@@ -631,7 +629,7 @@ function renderWhy(site) {
             <div class="why-face" data-why-face="1">
               <article class="why-face-card">
                 <div class="why-slide-head">
-                  <p class="eyebrow">01 · Организация</p>
+                  <p class="eyebrow">${esc(w.orgEyebrow)}</p>
                   <h3>${esc(orgItem.title)}</h3>
                   <p class="lead">${esc(orgItem.text)}</p>
                 </div>
@@ -647,7 +645,7 @@ ${orgCards}
               <article class="why-face-card">
                 <div class="why-docs-grid">
                   <div class="why-slide-head">
-                    <p class="eyebrow">02 · Документы</p>
+                    <p class="eyebrow">${esc(w.docsEyebrow)}</p>
                     <h3>${esc(docsItem.title)}</h3>
                     <p class="lead">${esc(docsItem.text)}</p>
                     ${docsItem.note ? `<p class="small-note">${esc(docsItem.note)}</p>` : ''}
@@ -668,11 +666,11 @@ ${docPills}
               <article class="why-face-card">
                 <div class="why-group-head">
                   <div class="why-slide-head">
-                    <p class="eyebrow">03 · Группа и гид</p>
+                    <p class="eyebrow">${esc(w.groupEyebrow)}</p>
                     <h3>${esc(groupItem.title)}</h3>
                     <p class="lead">${esc(groupItem.text)}</p>
                   </div>
-                  <span class="why-group-status" data-group-status>1 турист в группе</span>
+                  <span class="why-group-status" data-group-status data-statuses="${esc(JSON.stringify(w.groupStatuses))}">${esc(w.groupStatuses[0])}</span>
                 </div>
                 <div class="why-group-stage">
                   ${groupSvg}
@@ -683,13 +681,13 @@ ${docPills}
           </div>
         </div>
 
-        <div class="why-controls" aria-label="Слайды презентации">
+        <div class="why-controls" aria-label="${esc(w.controlsAria)}">
           <div class="why-progress" aria-hidden="true"><div class="why-progress-fill"></div></div>
           <div class="why-nav">
-            <button type="button" data-why-jump="0" aria-current="step">Вступление</button>
-            <button type="button" data-why-jump="1">Организация</button>
-            <button type="button" data-why-jump="2">Документы</button>
-            <button type="button" data-why-jump="3">Группа и гид</button>
+            <button type="button" data-why-jump="0" aria-current="step">${esc(w.nav[0])}</button>
+            <button type="button" data-why-jump="1">${esc(w.nav[1])}</button>
+            <button type="button" data-why-jump="2">${esc(w.nav[2])}</button>
+            <button type="button" data-why-jump="3">${esc(w.nav[3])}</button>
           </div>
         </div>
       </div>

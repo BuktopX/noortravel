@@ -105,7 +105,11 @@
       const label = document.createElement(href ? 'a' : 'span');
       label.className = 'g-label' + (href ? ' is-link' : '');
       label.textContent = name;
-      if (href) { label.href = href; label.setAttribute('aria-label', `${name}: подробнее о туре`); }
+      if (href) {
+        label.href = href;
+        const suffix = document.documentElement.lang === 'kk' ? 'тур туралы толығырақ' : 'подробнее о туре';
+        label.setAttribute('aria-label', `${name}: ${suffix}`);
+      }
       else label.setAttribute('aria-hidden', 'true');
       const dot = document.createElement('span');
       dot.className = 'g-dot';

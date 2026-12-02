@@ -25,6 +25,24 @@
   const progressFill = deck.querySelector('.why-progress-fill');
   const jumpBtns = [...deck.querySelectorAll('[data-why-jump]')];
 
+  const DEFAULT_STATUSES = [
+    '1 турист в группе',
+    '2 туриста в группе',
+    '3 туриста в группе',
+    '4 туриста в группе',
+    '5 туристов в группе',
+    '6 туристов в группе',
+    '6 туристов и местный гид',
+    'Местный гид ведёт группу →'
+  ];
+  let groupStatuses = DEFAULT_STATUSES;
+  if (groupStatus && groupStatus.dataset.statuses) {
+    try {
+      const parsed = JSON.parse(groupStatus.dataset.statuses);
+      if (Array.isArray(parsed) && parsed.length >= 8) groupStatuses = parsed;
+    } catch {}
+  }
+
   const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
   const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const range = (p, a, b) => clamp01((p - a) / ((b - a) || 1));
@@ -34,7 +52,7 @@
     orgCards.forEach((c) => { c.style.setProperty('--lit', '1'); c.classList.add('is-lit'); });
     docPills.forEach((p) => p.classList.add('is-checked'));
     envSeal?.classList.add('is-complete');
-    if (groupStatus) groupStatus.textContent = 'Местный гид ведёт группу →';
+    if (groupStatus) groupStatus.textContent = groupStatuses[7];
     return;
   }
 
@@ -200,14 +218,15 @@
     }
 
     if (groupStatus) {
-      let label = '1 турист в группе';
-      if (P >= 0.93) label = 'Местный гид ведёт группу →';
-      else if (P >= 0.885) label = '6 туристов и местный гид';
-      else if (P >= 0.868) label = '6 туристов в группе';
-      else if (P >= 0.851) label = '5 туристов в группе';
-      else if (P >= 0.834) label = '4 туриста в группе';
-      else if (P >= 0.817) label = '3 туриста в группе';
-      else if (P >= 0.803) label = '2 туриста в группе';
+      let idx = 0;
+      if (P >= 0.93) idx = 7;
+      else if (P >= 0.885) idx = 6;
+      else if (P >= 0.868) idx = 5;
+      else if (P >= 0.851) idx = 4;
+      else if (P >= 0.834) idx = 3;
+      else if (P >= 0.817) idx = 2;
+      else if (P >= 0.803) idx = 1;
+      const label = groupStatuses[idx] || DEFAULT_STATUSES[idx];
       if (groupStatus.textContent !== label) groupStatus.textContent = label;
     }
   }

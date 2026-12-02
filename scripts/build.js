@@ -6,10 +6,25 @@ const { renderTour } = require('../templates/tour');
 const ROOT = path.resolve(__dirname, '..');
 const DATA_DIR = path.join(ROOT, 'data');
 const TOURS_DATA_DIR = path.join(DATA_DIR, 'tours');
-const TOURS_OUT_DIR = path.join(ROOT, 'tours');
+const I18N_DIR = path.join(DATA_DIR, 'i18n');
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+}
+
+function deepMerge(base, override) {
+  if (!override || typeof override !== 'object' || Array.isArray(override)) {
+    return override !== undefined ? override : base;
+  }
+  const out = { ...base };
+  for (const [k, v] of Object.entries(override)) {
+    if (v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) {
+      out[k] = deepMerge(base[k], v);
+    } else {
+      out[k] = v;
+    }
+  }
+  return out;
 }
 
 function writeIfChanged(filePath, content) {
@@ -56,14 +71,18 @@ function defaultTourCamera(from, flight) {
   };
 }
 
-function buildGlobeScenes(site, cities, tours) {
+function cityName(city, langKey) {
+  return langKey === 'kk' ? (city.nameKz || city.name) : city.name;
+}
+
+function buildGlobeScenes(site, cities, tours, langKey) {
   const homeFrom = assertCity(cities, site.home.globeDepartureCity, 'site.home.globeDepartureCity');
   const scenes = {
     home: {
       finalT: 9,
       draggable: true,
       camera: { mode: 'sway', lon: 72, ampLon: 46, speed: 0.07, lat: 24 },
-      from: { name: homeFrom.name, lat: homeFrom.lat, lon: homeFrom.lon },
+      from: { name: cityName(homeFrom, langKey), lat: homeFrom.lat, lon: homeFrom.lon },
       to: [
         ...tours.map((t) => {
           const c = assertCity(cities, t.globeHomeCity || t.globe.flightCity, `tour:${t.slug}`);
@@ -76,7 +95,7 @@ function buildGlobeScenes(site, cities, tours) {
         }),
         ...(site.home.globeSoonCities || []).map((id) => {
           const c = assertCity(cities, id, 'site.home.globeSoonCities');
-          return { name: c.name, lat: c.lat, lon: c.lon };
+          return { name: cityName(c, langKey), lat: c.lat, lon: c.lon };
         })
       ]
     }
@@ -96,9 +115,9 @@ function buildGlobeScenes(site, cities, tours) {
         endLat: cam.endLat ?? cam.startLat,
         panSec: cam.panSec ?? 6
       },
-      from: { name: from.name, lat: from.lat, lon: from.lon },
+      from: { name: cityName(from, langKey), lat: from.lat, lon: from.lon },
       flight: {
-        name: flight.name,
+        name: cityName(flight, langKey),
         lat: flight.lat,
         lon: flight.lon,
         ...(tour.globe.flightSide ? { side: tour.globe.flightSide } : {})
@@ -117,7 +136,7 @@ function buildGlobeScenes(site, cities, tours) {
       scene.hops = tour.globe.hopCities.map((id) => {
         const c = assertCity(cities, id, `tour:${tour.slug}`);
         const side = tour.globe.hopSides && tour.globe.hopSides[id];
-        return { name: c.name, lat: c.lat, lon: c.lon, ...(side ? { side } : {}) };
+        return { name: cityName(c, langKey), lat: c.lat, lon: c.lon, ...(side ? { side } : {}) };
       });
     }
 
@@ -131,7 +150,9 @@ function buildSitemap(site, tours) {
   const baseUrl = site.brand.baseUrl.replace(/\/$/, '');
   const urls = [
     `  <url><loc>${baseUrl}/</loc></url>`,
-    ...tours.map((t) => `  <url><loc>${baseUrl}/tours/${t.slug}.html</loc></url>`)
+    ...tours.map((t) => `  <url><loc>${baseUrl}/tours/${t.slug}.html</loc></url>`),
+    `  <url><loc>${baseUrl}/kz/</loc></url>`,
+    ...tours.map((t) => `  <url><loc>${baseUrl}/kz/tours/${t.slug}.html</loc></url>`)
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }
@@ -145,12 +166,59 @@ function syncSiteJsContacts(site) {
   return writeIfChanged(siteJsPath, js);
 }
 
+function buildLocale({ langKey, site, tours, i18n, outDir, assetPrefixHome, assetPrefixTour, globeScenesFile, cities }) {
+  const baseUrl = site.brand.baseUrl.replace(/\/$/, '');
+  const homeCanonical = langKey === 'kk' ? `${baseUrl}/kz/` : `${baseUrl}/`;
+  const homeAltCanonical = { ru: `${baseUrl}/`, kk: `${baseUrl}/kz/` };
+  const homeAltUrls = langKey === 'kk'
+    ? { ru: '../index.html', kk: 'index.html' }
+    : { ru: 'index.html', kk: 'kz/index.html' };
+
+  writeIfChanged(path.join(outDir, 'index.html'), renderHome(site, tours, {
+    lang: langKey,
+    i18n,
+    assetPrefix: assetPrefixHome,
+    globeScenesFile,
+    canonicalUrl: homeCanonical,
+    altUrls: homeAltUrls,
+    altCanonicalUrls: homeAltCanonical
+  }));
+
+  const toursOutDir = path.join(outDir, 'tours');
+  for (const tour of tours) {
+    const tourCanonical = langKey === 'kk'
+      ? `${baseUrl}/kz/tours/${tour.slug}.html`
+      : `${baseUrl}/tours/${tour.slug}.html`;
+    const tourAltCanonical = {
+      ru: `${baseUrl}/tours/${tour.slug}.html`,
+      kk: `${baseUrl}/kz/tours/${tour.slug}.html`
+    };
+    const tourAltUrls = langKey === 'kk'
+      ? { ru: `../../tours/${tour.slug}.html`, kk: `${tour.slug}.html` }
+      : { ru: `${tour.slug}.html`, kk: `../kz/tours/${tour.slug}.html` };
+
+    writeIfChanged(path.join(toursOutDir, `${tour.slug}.html`), renderTour(site, tours, tour, {
+      lang: langKey,
+      i18n,
+      assetPrefix: assetPrefixTour,
+      globeScenesFile,
+      canonicalUrl: tourCanonical,
+      altUrls: tourAltUrls,
+      altCanonicalUrls: tourAltCanonical
+    }));
+  }
+
+  writeIfChanged(path.join(ROOT, 'assets', globeScenesFile), buildGlobeScenes(site, cities, tours, langKey));
+}
+
 function main() {
-  const site = readJson(path.join(DATA_DIR, 'site.json'));
+  const ruSite = readJson(path.join(DATA_DIR, 'site.json'));
   const cities = readJson(path.join(DATA_DIR, 'cities.json'));
+  const ruI18n = readJson(path.join(I18N_DIR, 'ru.json'));
+  const kzI18n = readJson(path.join(I18N_DIR, 'kz.json'));
 
   const tourFiles = fs.readdirSync(TOURS_DATA_DIR).filter((f) => f.endsWith('.json')).sort();
-  const tours = tourFiles
+  const ruTours = tourFiles
     .map((file) => {
       const tour = readJson(path.join(TOURS_DATA_DIR, file));
       validateTour(tour, file, cities);
@@ -159,15 +227,44 @@ function main() {
     .filter((t) => t.published !== false)
     .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
 
-  writeIfChanged(path.join(ROOT, 'index.html'), renderHome(site, tours));
-  for (const tour of tours) {
-    writeIfChanged(path.join(TOURS_OUT_DIR, `${tour.slug}.html`), renderTour(site, tours, tour));
-  }
-  writeIfChanged(path.join(ROOT, 'assets', 'globe-scenes.js'), buildGlobeScenes(site, cities, tours));
-  writeIfChanged(path.join(ROOT, 'sitemap.xml'), buildSitemap(site, tours));
-  syncSiteJsContacts(site);
+  buildLocale({
+    langKey: 'ru',
+    site: ruSite,
+    tours: ruTours,
+    i18n: ruI18n,
+    outDir: ROOT,
+    assetPrefixHome: '',
+    assetPrefixTour: '../',
+    globeScenesFile: 'globe-scenes.js',
+    cities
+  });
 
-  console.log(`Built index.html, ${tours.length} tour pages, assets/globe-scenes.js, and sitemap.xml.`);
+  const kzSitePath = path.join(DATA_DIR, 'kz', 'site.json');
+  const kzToursDir = path.join(DATA_DIR, 'kz', 'tours');
+  const kzSite = deepMerge(ruSite, readJson(kzSitePath));
+  const kzTours = ruTours.map((baseTour) => {
+    const kzFile = `${baseTour.slug}.json`;
+    const kzTour = { ...baseTour, ...readJson(path.join(kzToursDir, kzFile)) };
+    validateTour(kzTour, `kz/${kzFile}`, cities);
+    return kzTour;
+  });
+
+  buildLocale({
+    langKey: 'kk',
+    site: kzSite,
+    tours: kzTours,
+    i18n: kzI18n,
+    outDir: path.join(ROOT, 'kz'),
+    assetPrefixHome: '../',
+    assetPrefixTour: '../../',
+    globeScenesFile: 'globe-scenes-kz.js',
+    cities
+  });
+
+  writeIfChanged(path.join(ROOT, 'sitemap.xml'), buildSitemap(ruSite, ruTours));
+  syncSiteJsContacts(ruSite);
+
+  console.log(`Built RU (index.html + ${ruTours.length} tours) and KZ (kz/index.html + ${kzTours.length} tours), globe scenes, and sitemap.xml.`);
 }
 
 main();
