@@ -92,25 +92,29 @@ function renderTariffs(site, tour) {
   if (!tour.tariffs || !tour.tariffs.length) return '';
   const cards = tour.tariffs.map((t, idx) => {
     const wa = waHref(site, t.waText || tour.waText);
-    const media = t.image
-      ? `\n          <div class="tariff-media"><img loading="lazy" src="../${esc(t.image)}"${t.image960 ? ` srcset="../${esc(t.image960)} 960w, ../${esc(t.image)} 1600w" sizes="(max-width: 899px) calc(100vw - 64px), 44vw"` : ''} alt="${esc(t.alt || t.name)}" width="1600" height="900"></div>`
+    const hasLists = (t.included && t.included.length) || (t.excluded && t.excluded.length);
+    const incList = (t.included || []).length
+      ? `            <ul class="checklist yes tariff-list">\n${t.included.map((b) => `              <li>${ICONS.check}<span>${fmt(b)}</span></li>`).join('\n')}\n            </ul>`
       : '';
-    const bullets = (t.bullets || []).map((b) => `            <li>${fmt(b)}</li>`).join('\n');
+    const excList = (t.excluded || []).length
+      ? `            <ul class="checklist no tariff-list">\n${t.excluded.map((b) => `              <li>${ICONS.minus}<span>${fmt(b)}</span></li>`).join('\n')}\n            </ul>`
+      : '';
+    const listsHtml = hasLists
+      ? `          <div class="tariff-lists">\n${[incList, excList].filter(Boolean).join('\n')}\n          </div>`
+      : `          <ul class="meta">\n${(t.bullets || []).map((b) => `            <li>${fmt(b)}</li>`).join('\n')}\n          </ul>`;
     const pillName = `${t.shortName || t.name} · ${t.datesShort}`;
     const pillMeta = `${t.priceShort} · ${t.ticketLabel || tour.groupLabel}`;
-    return `        <article class="tariff-card${idx === 0 ? ' is-selected' : ''}" data-tariff-id="${esc(t.id)}" data-pill-name="${esc(pillName)}" data-pill-meta="${esc(pillMeta)}" data-wa="${esc(t.waText || tour.waText)}">${media}
-          <div class="tariff-body">
+    return `        <article class="tariff-card${idx === 0 ? ' is-selected' : ''}" data-tariff-id="${esc(t.id)}" data-pill-name="${esc(pillName)}" data-pill-meta="${esc(pillMeta)}" data-wa="${esc(t.waText || tour.waText)}">
+          <div class="tariff-head">
             <span class="tariff-badge">${esc(t.badge)}</span>
             <h3>${esc(t.name)}</h3>
             <p class="tariff-dates">${fmt(t.datesFull)} · ${esc(t.routeLine)}</p>
             <p class="tariff-price">${fmt(t.priceLabel)}</p>
-            <ul class="meta">
-${bullets}
-            </ul>
-            <div class="actions">
-              <a class="btn btn-primary" data-wa="${esc(t.waText || tour.waText)}" href="${esc(wa)}" target="_blank" rel="noopener">${ICONS.whatsapp}Выбрать тариф</a>
-              <button type="button" class="btn btn-ghost tariff-select">Отметить</button>
-            </div>
+          </div>
+${listsHtml}
+          <div class="actions">
+            <a class="btn btn-primary" data-wa="${esc(t.waText || tour.waText)}" href="${esc(wa)}" target="_blank" rel="noopener">${ICONS.whatsapp}Выбрать тариф</a>
+            <button type="button" class="btn btn-ghost tariff-select">Отметить</button>
           </div>
         </article>`;
   }).join('\n');

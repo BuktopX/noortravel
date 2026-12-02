@@ -155,28 +155,30 @@
 .tariffs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px; }
 .tariff-card {
   background: var(--ivory); border: 1.5px solid var(--line); border-radius: var(--radius-photo);
-  padding: 16px; display: grid; gap: 18px; align-content: start;
+  padding: 32px; display: flex; flex-direction: column; gap: 20px;
   transition: border-color .25s ease, box-shadow .25s ease;
 }
 .tariff-card.is-selected {
   background: #FFFDF8; border-color: var(--gold);
   box-shadow: 0 26px 54px -34px rgba(169, 131, 76, .48);
 }
-.tariff-media {
-  aspect-ratio: 16 / 9; overflow: hidden; border-radius: calc(var(--radius-photo) - 8px);
-  background: var(--navy-deep);
+.tariff-head {
+  display: grid; gap: 10px; justify-items: start;
+  padding-bottom: 18px; border-bottom: 1px solid var(--line);
 }
-.tariff-media img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
-.tariff-body { padding: 4px 12px 14px; display: grid; gap: 12px; align-content: start; }
 .tariff-badge {
-  justify-self: start; padding: 5px 12px; border-radius: 999px;
+  display: inline-block; padding: 5px 12px; border-radius: 999px;
   background: var(--sand); color: var(--gold-text); font-size: 13px; font-weight: 700;
   letter-spacing: .06em; text-transform: uppercase;
 }
 .tariff-card.is-selected .tariff-badge { background: var(--navy); color: var(--on-navy); }
-.tariff-body h3 { font-size: 30px; line-height: 1.12; }
+.tariff-head h3 { font-size: 30px; line-height: 1.12; }
 .tariff-dates { font-size: 16px; font-weight: 600; color: var(--gold-text); }
-.tariff-price { font-family: var(--serif); font-size: 30px; font-weight: 700; color: var(--ink); line-height: 1.1; }
+.tariff-price { font-family: var(--serif); font-size: 32px; font-weight: 700; color: var(--ink); line-height: 1.1; }
+.tariff-lists { display: grid; gap: 14px; }
+.tariff-list { gap: 10px; font-size: 15px; line-height: 1.45; }
+.tariff-list.no { padding-top: 14px; border-top: 1px dashed var(--line); color: var(--muted); }
+.tariff-card .actions { margin-top: auto; padding-top: 8px; }
 .stop-tariff-badge {
   display: inline-block; margin-left: 8px; padding: 3px 10px; border-radius: 999px;
   background: var(--sand); border: 1px solid var(--line); color: var(--ink);
@@ -234,6 +236,7 @@
   .route-globe-band { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 56px; }
   .tour-pill { display: none; }
   .departure { padding: 24px; }
+  .tariff-card { padding: 24px 20px; }
   .route-head { padding-top: 64px; }
   .stop, .scenery { grid-template-columns: 56px minmax(0, 1fr); row-gap: 18px; padding-block: 5vh; }
   .stop-dot { grid-column: 1; grid-row: 1; justify-self: start; margin-left: 16px; align-self: start; margin-top: 28px; }
