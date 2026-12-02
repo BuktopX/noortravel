@@ -41,6 +41,12 @@ window.NOOR_GLOBE_SCENES = {
         "href": "tours/iceland.html"
       },
       {
+        "name": "Великобритания",
+        "lat": 51.51,
+        "lon": -0.13,
+        "href": "tours/uk-ireland.html"
+      },
+      {
         "name": "BTS · КЛ и Бали",
         "lat": -8.41,
         "lon": 115.19,
@@ -213,6 +219,41 @@ window.NOOR_GLOBE_SCENES = {
         "lat": 52.37,
         "lon": 4.9,
         "side": "right"
+      }
+    ]
+  },
+  "uk-ireland": {
+    "finalT": 10,
+    "camera": {
+      "startLon": 55,
+      "endLon": -2,
+      "startLat": 45,
+      "endLat": 53,
+      "panSec": 6.5
+    },
+    "from": {
+      "name": "Алматы",
+      "lat": 43.24,
+      "lon": 76.89
+    },
+    "flight": {
+      "name": "Лондон",
+      "lat": 51.51,
+      "lon": -0.13,
+      "side": "right"
+    },
+    "hops": [
+      {
+        "name": "Эдинбург",
+        "lat": 55.95,
+        "lon": -3.19,
+        "side": "above"
+      },
+      {
+        "name": "Дублин",
+        "lat": 53.35,
+        "lon": -6.26,
+        "side": "left"
       }
     ]
   },
