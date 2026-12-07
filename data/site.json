@@ -43,6 +43,11 @@
     }
   },
   "showKazakhSoon": false,
+  "analytics": {
+    "yandexMetricaId": 114929632,
+    "metaPixelId": "",
+    "metaDomainVerification": ""
+  },
   "home": {
     "title": "Noor Travel — авторские туры с гидом",
     "description": "Авторские туры Noor Travel: документы, отели, переезды и гид — на нас. Вам остаётся собрать чемодан.",

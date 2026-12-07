@@ -70,6 +70,25 @@ document.querySelectorAll('[data-carousel]').forEach((carousel) => {
   refresh();
 });
 
+const ymId = Number(document.body?.dataset?.ymId || 0);
+const pageId = document.body?.dataset?.page || 'home';
+const tourName = document.body?.dataset?.tourName || 'Home';
+const pageLang = document.documentElement.lang || 'ru';
+
+function trackGoal(goal, params) {
+  if (ymId && typeof window.ym === 'function') {
+    try { window.ym(ymId, 'reachGoal', goal, params); } catch {}
+  }
+  if ((goal === 'whatsapp_click' || goal === 'phone_click') && typeof window.fbq === 'function') {
+    try {
+      window.fbq('track', 'Contact', {
+        content_name: tourName,
+        content_category: goal === 'whatsapp_click' ? 'whatsapp' : 'phone'
+      });
+    } catch {}
+  }
+}
+
 // Tariff selection on multi-tariff tour pages updates the floating summary pill and highlights the chosen card
 const tariffCards = [...document.querySelectorAll('.tariff-card')];
 if (tariffCards.length && pill) {
@@ -87,6 +106,19 @@ if (tariffCards.length && pill) {
         pillBtn.dataset.wa = card.dataset.wa;
         pillBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(card.dataset.wa)}`;
       }
+      trackGoal('tariff_select', { page: pageId, lang: pageLang, tariff: card.dataset.tariffId || '' });
     });
   });
 }
+
+document.querySelectorAll('[data-wa]').forEach((link) => {
+  link.addEventListener('click', () => {
+    trackGoal('whatsapp_click', { page: pageId, lang: pageLang, tour: tourName });
+  });
+});
+
+document.querySelectorAll('[data-tel]').forEach((link) => {
+  link.addEventListener('click', () => {
+    trackGoal('phone_click', { page: pageId, lang: pageLang, tour: tourName });
+  });
+});

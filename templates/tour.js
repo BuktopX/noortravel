@@ -7,7 +7,9 @@ const {
   renderFooter,
   renderContactBar,
   renderPhotoGrid,
-  renderReviews
+  renderReviews,
+  renderAnalyticsHead,
+  renderAnalyticsBody
 } = require('./partials');
 
 function renderTrainSvg() {
@@ -300,10 +302,10 @@ function renderTour(site, tours, tour, opts) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,500;0,700;1,500&family=Golos+Text:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="${esc(assetPrefix)}assets/styles.css">
-<link rel="stylesheet" href="${esc(assetPrefix)}assets/tour.css">
+<link rel="stylesheet" href="${esc(assetPrefix)}assets/tour.css">${renderAnalyticsHead(site, { pageType: 'tour', tour })}
 </head>
-<body>
-<a class="skip" href="#main">${esc(i18n.skipToContent)}</a>
+<body data-page="${esc(tour.slug)}" data-tour-name="${esc(tour.name)}"${site.analytics?.yandexMetricaId ? ` data-ym-id="${esc(site.analytics.yandexMetricaId)}"` : ''}>
+${renderAnalyticsBody(site)}<a class="skip" href="#main">${esc(i18n.skipToContent)}</a>
 
 ${renderHeader(site, { assetPrefix, homeHref: '../index.html', navPrefix: '../index.html', waText: tour.waText, ctaLabel: i18n.nav.cta, lang, altUrls, i18n })}
 

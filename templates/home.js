@@ -7,7 +7,9 @@ const {
   renderFooter,
   renderContactBar,
   renderPhotoGrid,
-  renderReviews
+  renderReviews,
+  renderAnalyticsHead,
+  renderAnalyticsBody
 } = require('./partials');
 const { renderWhy } = require('./why');
 
@@ -183,10 +185,10 @@ ${concertTours.map((t) => renderTourCard(site, t, { assetPrefix, i18n })).join('
 <link rel="stylesheet" href="${esc(assetPrefix)}assets/why.css">
 <script type="application/ld+json">
 ${jsonLd}
-</script>
+</script>${renderAnalyticsHead(site, { pageType: 'home' })}
 </head>
-<body>
-<a class="skip" href="#main">${esc(i18n.skipToContent)}</a>
+<body data-page="home"${site.analytics?.yandexMetricaId ? ` data-ym-id="${esc(site.analytics.yandexMetricaId)}"` : ''}>
+${renderAnalyticsBody(site)}<a class="skip" href="#main">${esc(i18n.skipToContent)}</a>
 
 <div class="intro" id="intro">
   <img src="${esc(assetPrefix)}assets/logo/logo-animated-light-bg.svg" alt="" width="520" height="246">
