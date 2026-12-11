@@ -15,6 +15,14 @@ document.querySelectorAll('[data-tel]').forEach((link) => {
   link.href = `tel:${PHONE_NUMBER}`;
 });
 
+// Hide tours from the lists on their departure day (Almaty time), even if the site hasn't been rebuilt since.
+{
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Almaty' }).format(new Date());
+  document.querySelectorAll('[data-start]').forEach((el) => {
+    if (el.dataset.start <= today) el.hidden = true;
+  });
+}
+
 // Tour pill (desktop): appears once the hero has scrolled away, hides again at the final call to action and footer
 const pill = document.querySelector('.tour-pill');
 if (pill) {

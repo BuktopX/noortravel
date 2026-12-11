@@ -17,16 +17,10 @@ window.NOOR_GLOBE_SCENES = {
     },
     "to": [
       {
-        "name": "Жапония",
-        "lat": 35.68,
-        "lon": 139.69,
-        "href": "tours/japan.html"
-      },
-      {
-        "name": "Жапония + Корея",
-        "lat": 37.57,
-        "lon": 126.98,
-        "href": "tours/japan-korea.html"
+        "name": "BTS · КЛ мен Бали",
+        "lat": -8.41,
+        "lon": 115.19,
+        "href": "tours/bts-malaysia.html"
       },
       {
         "name": "Аустралия",
@@ -41,22 +35,28 @@ window.NOOR_GLOBE_SCENES = {
         "href": "tours/iceland.html"
       },
       {
-        "name": "Ұлыбритания",
-        "lat": 51.51,
-        "lon": -0.13,
-        "href": "tours/uk-ireland.html"
-      },
-      {
-        "name": "BTS · КЛ мен Бали",
-        "lat": -8.41,
-        "lon": 115.19,
-        "href": "tours/bts-malaysia.html"
-      },
-      {
         "name": "BTS · Гонконг",
         "lat": 22.32,
         "lon": 114.17,
         "href": "tours/bts-hongkong.html"
+      },
+      {
+        "name": "SKZ · Сингапур",
+        "lat": 1.35,
+        "lon": 103.82,
+        "href": "tours/skz-singapore.html"
+      },
+      {
+        "name": "Жапония + Корея",
+        "lat": 37.57,
+        "lon": 126.98,
+        "href": "tours/japan-korea.html"
+      },
+      {
+        "name": "Ұлыбритания",
+        "lat": 51.51,
+        "lon": -0.13,
+        "href": "tours/uk-ireland.html"
       },
       {
         "name": "SKZ · Милан",
@@ -65,59 +65,20 @@ window.NOOR_GLOBE_SCENES = {
         "href": "tours/skz-milan.html"
       },
       {
-        "name": "SKZ · Сингапур",
-        "lat": 1.35,
-        "lon": 103.82,
-        "href": "tours/skz-singapore.html"
+        "name": "Жапония",
+        "lat": 35.68,
+        "lon": 139.69,
+        "href": "tours/japan.html"
       }
     ]
   },
-  "japan": {
-    "finalT": 9,
-    "camera": {
-      "startLon": 62,
-      "endLon": 112,
-      "startLat": 30,
-      "endLat": 30,
-      "panSec": 6
-    },
-    "from": {
-      "name": "Алматы",
-      "lat": 43.24,
-      "lon": 76.89
-    },
-    "flight": {
-      "name": "Токио",
-      "lat": 35.68,
-      "lon": 139.69
-    },
-    "train": [
-      [
-        35.68,
-        139.69
-      ],
-      [
-        35.01,
-        135.77
-      ],
-      [
-        34.69,
-        135.8
-      ],
-      [
-        34.69,
-        135.5
-      ]
-    ],
-    "trainLabel": "Киото · Нара · Осака"
-  },
-  "japan-korea": {
+  "bts-malaysia": {
     "finalT": 10,
     "camera": {
-      "startLon": 68,
-      "endLon": 118,
-      "startLat": 36,
-      "endLat": 35,
+      "startLon": 82,
+      "endLon": 104,
+      "startLat": 26,
+      "endLat": 6,
       "panSec": 6.5
     },
     "from": {
@@ -126,29 +87,23 @@ window.NOOR_GLOBE_SCENES = {
       "lon": 76.89
     },
     "flight": {
-      "name": "Токио",
-      "lat": 35.68,
-      "lon": 139.69,
-      "side": "right"
+      "name": "Куала-Лумпур",
+      "lat": 3.14,
+      "lon": 101.69,
+      "side": "left"
     },
     "hops": [
       {
-        "name": "Осака",
-        "lat": 34.69,
-        "lon": 135.5,
-        "side": "below-left"
+        "name": "Бали",
+        "lat": -8.41,
+        "lon": 115.19,
+        "side": "right"
       },
       {
-        "name": "Пусан",
-        "lat": 35.18,
-        "lon": 129.07,
+        "name": "Сингапур",
+        "lat": 1.35,
+        "lon": 103.82,
         "side": "below-left"
-      },
-      {
-        "name": "Сеул",
-        "lat": 37.57,
-        "lon": 126.98,
-        "side": "left"
       }
     ]
   },
@@ -222,6 +177,105 @@ window.NOOR_GLOBE_SCENES = {
       }
     ]
   },
+  "bts-hongkong": {
+    "finalT": 9.5,
+    "camera": {
+      "startLon": 86,
+      "endLon": 110,
+      "startLat": 34,
+      "endLat": 26,
+      "panSec": 6
+    },
+    "from": {
+      "name": "Алматы",
+      "lat": 43.24,
+      "lon": 76.89
+    },
+    "flight": {
+      "name": "Гонконг",
+      "lat": 22.32,
+      "lon": 114.17,
+      "side": "below-left"
+    },
+    "hops": [
+      {
+        "name": "Шанхай",
+        "lat": 31.23,
+        "lon": 121.47,
+        "side": "right"
+      }
+    ]
+  },
+  "skz-singapore": {
+    "finalT": 9.5,
+    "camera": {
+      "startLon": 82,
+      "endLon": 98,
+      "startLat": 26,
+      "endLat": 10,
+      "panSec": 6
+    },
+    "from": {
+      "name": "Алматы",
+      "lat": 43.24,
+      "lon": 76.89
+    },
+    "flight": {
+      "name": "Лангкави",
+      "lat": 6.35,
+      "lon": 99.8,
+      "side": "left"
+    },
+    "hops": [
+      {
+        "name": "Сингапур",
+        "lat": 1.35,
+        "lon": 103.82,
+        "side": "right"
+      }
+    ]
+  },
+  "japan-korea": {
+    "finalT": 10,
+    "camera": {
+      "startLon": 68,
+      "endLon": 118,
+      "startLat": 36,
+      "endLat": 35,
+      "panSec": 6.5
+    },
+    "from": {
+      "name": "Алматы",
+      "lat": 43.24,
+      "lon": 76.89
+    },
+    "flight": {
+      "name": "Токио",
+      "lat": 35.68,
+      "lon": 139.69,
+      "side": "right"
+    },
+    "hops": [
+      {
+        "name": "Осака",
+        "lat": 34.69,
+        "lon": 135.5,
+        "side": "below-left"
+      },
+      {
+        "name": "Пусан",
+        "lat": 35.18,
+        "lon": 129.07,
+        "side": "below-left"
+      },
+      {
+        "name": "Сеул",
+        "lat": 37.57,
+        "lon": 126.98,
+        "side": "left"
+      }
+    ]
+  },
   "uk-ireland": {
     "finalT": 10,
     "camera": {
@@ -254,70 +308,6 @@ window.NOOR_GLOBE_SCENES = {
         "lat": 53.35,
         "lon": -6.26,
         "side": "left"
-      }
-    ]
-  },
-  "bts-malaysia": {
-    "finalT": 10,
-    "camera": {
-      "startLon": 82,
-      "endLon": 104,
-      "startLat": 26,
-      "endLat": 6,
-      "panSec": 6.5
-    },
-    "from": {
-      "name": "Алматы",
-      "lat": 43.24,
-      "lon": 76.89
-    },
-    "flight": {
-      "name": "Куала-Лумпур",
-      "lat": 3.14,
-      "lon": 101.69,
-      "side": "left"
-    },
-    "hops": [
-      {
-        "name": "Бали",
-        "lat": -8.41,
-        "lon": 115.19,
-        "side": "right"
-      },
-      {
-        "name": "Сингапур",
-        "lat": 1.35,
-        "lon": 103.82,
-        "side": "below-left"
-      }
-    ]
-  },
-  "bts-hongkong": {
-    "finalT": 9.5,
-    "camera": {
-      "startLon": 86,
-      "endLon": 110,
-      "startLat": 34,
-      "endLat": 26,
-      "panSec": 6
-    },
-    "from": {
-      "name": "Алматы",
-      "lat": 43.24,
-      "lon": 76.89
-    },
-    "flight": {
-      "name": "Гонконг",
-      "lat": 22.32,
-      "lon": 114.17,
-      "side": "below-left"
-    },
-    "hops": [
-      {
-        "name": "Шанхай",
-        "lat": 31.23,
-        "lon": 121.47,
-        "side": "right"
       }
     ]
   },
@@ -356,13 +346,13 @@ window.NOOR_GLOBE_SCENES = {
       }
     ]
   },
-  "skz-singapore": {
-    "finalT": 9.5,
+  "japan": {
+    "finalT": 9,
     "camera": {
-      "startLon": 82,
-      "endLon": 98,
-      "startLat": 26,
-      "endLat": 10,
+      "startLon": 62,
+      "endLon": 112,
+      "startLat": 30,
+      "endLat": 30,
       "panSec": 6
     },
     "from": {
@@ -371,18 +361,28 @@ window.NOOR_GLOBE_SCENES = {
       "lon": 76.89
     },
     "flight": {
-      "name": "Лангкави",
-      "lat": 6.35,
-      "lon": 99.8,
-      "side": "left"
+      "name": "Токио",
+      "lat": 35.68,
+      "lon": 139.69
     },
-    "hops": [
-      {
-        "name": "Сингапур",
-        "lat": 1.35,
-        "lon": 103.82,
-        "side": "right"
-      }
-    ]
+    "train": [
+      [
+        35.68,
+        139.69
+      ],
+      [
+        35.01,
+        135.77
+      ],
+      [
+        34.69,
+        135.8
+      ],
+      [
+        34.69,
+        135.5
+      ]
+    ],
+    "trainLabel": "Киото · Нара · Осака"
   }
 };

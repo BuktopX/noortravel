@@ -1,158 +1,131 @@
-/* True 3D sideways-rotating presentation for "Почему Noor Travel" */
-.why-deck { position: relative; height: 560vh; background: var(--ivory); }
-.why-sticky {
-  position: sticky; top: 84px; height: calc(100vh - 84px); min-height: 540px;
-  display: flex; align-items: center; overflow-x: clip; overflow-y: hidden;
-  padding: 20px 0 18px;
+/* "Почему Noor Travel": the travel to-do list (templates/why.js, assets/why-list.js).
+   A task is .is-done when Noor Travel takes it over: the title is crossed out and the "what we do" line shows. */
+.why-grid {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-areas: "intro list" "proofs list"; grid-template-rows: auto 1fr;
+  column-gap: clamp(32px, 5vw, 72px); row-gap: 8px; align-items: start;
 }
-.why-viewport {
-  width: 100%; height: 100%;
-  display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; align-items: center;
+.why-intro { grid-area: intro; display: grid; gap: 18px; justify-items: start; }
+.why-pad { grid-area: list; }
+.why-proofs { grid-area: proofs; }
+.why-intro h2 { margin-top: -6px; }
+
+/* Self / with Noor Travel switch */
+.why-switch {
+  display: inline-flex; padding: 4px; gap: 4px; margin-top: 6px;
+  background: var(--sand); border: 1px solid var(--line); border-radius: 999px;
 }
-.why-cube-scene {
-  width: 100%; height: 100%; min-height: 440px;
-  perspective: 2200px; perspective-origin: 50% 50%;
-  display: grid; place-items: center;
+.why-switch button {
+  min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--muted); font: 600 16px/1 var(--sans); cursor: pointer;
+  transition: background-color .2s, color .2s;
 }
-.why-cube {
-  position: relative; width: 100%; height: 100%; max-height: 620px;
-  transform-style: preserve-3d; will-change: transform;
+.why-switch button:hover { color: var(--ink); }
+.why-switch button[aria-pressed="true"] { background: var(--navy); color: var(--on-navy); }
+
+.why-count { display: flex; align-items: baseline; gap: 12px; color: var(--muted); font-size: 17px; }
+.why-count strong {
+  font: 700 52px/1 var(--serif); color: var(--navy); min-width: 1ch;
+  font-variant-numeric: tabular-nums;
 }
-.why-face {
-  position: absolute; inset: 0;
-  backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  transform-style: preserve-3d;
+.why-count strong.is-bump { animation: why-bump .3s ease; }
+@keyframes why-bump { 40% { transform: translateY(-4px); color: var(--gold); } }
+
+.why-proofs { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
+.why-proofs li {
+  display: grid; gap: 2px; padding: 14px 0 14px 26px; position: relative;
+  border-top: 1px solid var(--line);
 }
-.why-face-card {
-  position: relative; width: 100%; height: 100%; overflow: hidden;
-  padding: clamp(24px, 3vw, 42px) clamp(24px, 3.6vw, 52px);
+.why-proofs li::before {
+  content: ""; position: absolute; left: 4px; top: 22px; width: 9px; height: 9px;
+  background: var(--gold); transform: rotate(45deg);
+}
+.why-proofs strong { font-size: 17px; color: var(--ink); }
+.why-proofs span { font-size: 15px; line-height: 1.45; color: var(--muted); }
+
+/* The list */
+.why-pad {
   background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-photo);
-  box-shadow: 0 32px 68px -44px rgba(19, 32, 58, .38);
-  display: grid; align-content: center; gap: clamp(14px, 2vw, 24px);
+  padding: 10px; box-shadow: 0 30px 60px -48px rgba(19, 32, 58, .45);
 }
-.why-face-shade {
-  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 5;
-  background: linear-gradient(90deg, rgba(19, 32, 58, var(--shade-l, 0)), rgba(19, 32, 58, var(--shade-r, 0)));
+.why-list { list-style: none; margin: 0; padding: 0; }
+.why-task + .why-task { border-top: 1px dashed var(--line); }
+.why-task-btn {
+  width: 100%; display: grid; grid-template-columns: 28px 88px minmax(0, 1fr); gap: 18px; align-items: center;
+  padding: 12px 14px; border: 0; border-radius: 14px; background: transparent;
+  color: inherit; font: inherit; text-align: left;
+}
+button.why-task-btn { cursor: pointer; transition: background-color .2s; }
+button.why-task-btn:hover { background: var(--ivory); }
+
+.why-check {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  border: 2px solid var(--line); background: var(--paper); color: transparent;
+  transition: background-color .25s, border-color .25s, color .25s;
+}
+.why-check svg { width: 16px; height: 16px; }
+.why-task.is-done .why-check { background: var(--navy); border-color: var(--navy); color: var(--on-navy); animation: why-pop .35s ease; }
+@keyframes why-pop { 50% { transform: scale(1.18); } }
+
+/* Watercolour thumbnails: multiply blends their paper into the cream frame */
+.why-thumb {
+  width: 88px; height: 88px; border-radius: 50%; overflow: hidden;
+  background: var(--ivory); box-shadow: inset 0 0 0 1px rgba(221, 210, 191, .7);
+}
+.why-thumb img {
+  width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply;
+  filter: saturate(.3) contrast(.92); opacity: .78;
+  transition: filter .45s ease, opacity .45s ease, transform .45s ease;
+}
+.why-task.is-done .why-thumb img { filter: none; opacity: 1; transform: scale(1.04); }
+
+.why-task-text { display: grid; gap: 3px; }
+.why-task-title {
+  justify-self: start; font: 700 20px/1.25 var(--serif); color: var(--ink);
+  background: linear-gradient(var(--gold), var(--gold)) no-repeat 0 58% / 0% 2px;
+  transition: background-size .35s ease, color .35s ease;
+}
+.why-task.is-done .why-task-title { background-size: 100% 2px; color: var(--muted); }
+.why-task-self, .why-task-noor, .why-task-yours { font-size: 15px; line-height: 1.42; }
+.why-task-self { color: var(--muted); }
+.why-task-noor { display: none; color: var(--gold-text); font-weight: 600; }
+.why-task.is-done .why-task-self { display: none; }
+.why-task.is-done .why-task-noor { display: block; animation: why-in .35s ease; }
+@keyframes why-in { from { opacity: 0; transform: translateY(4px); } }
+
+/* The one task left for the traveller */
+.why-task.is-yours { border-top: 0; margin-top: 8px; }
+.why-task.is-yours .why-task-btn {
+  background: #FFFDF8; border: 1.5px solid var(--gold); border-radius: 16px;
+  grid-template-columns: 28px 104px minmax(0, 1fr); padding: 14px;
+}
+.why-task.is-yours .why-check { border: 2px dashed var(--gold); background: transparent; }
+.why-task.is-yours .why-thumb { width: 104px; height: 104px; }
+.why-task.is-yours .why-thumb img { filter: none; opacity: 1; }
+.why-task.is-yours .why-task-title { font-size: 23px; }
+.why-task-yours { color: var(--gold-text); font-weight: 600; }
+
+@media (max-width: 899px) {
+  .why-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "list" "proofs"; grid-template-rows: none; row-gap: 24px; }
+  .why-intro { gap: 14px; }
+  .why-proofs { margin-top: 0; }
+}
+@media (max-width: 599px) {
+  .why-switch { display: flex; width: 100%; }
+  .why-switch button { flex: 1; padding: 0 12px; }
+  .why-count strong { font-size: 44px; }
+  .why-pad { padding: 4px; border-radius: 18px; }
+  .why-task-btn { grid-template-columns: 24px 60px minmax(0, 1fr); gap: 12px; padding: 12px 8px; }
+  .why-check { width: 24px; height: 24px; }
+  .why-check svg { width: 14px; height: 14px; }
+  .why-thumb { width: 60px; height: 60px; }
+  .why-task-title { font-size: 17px; }
+  .why-task-self, .why-task-noor, .why-task-yours { font-size: 14px; }
+  .why-task.is-yours .why-task-btn { grid-template-columns: 24px 72px minmax(0, 1fr); padding: 12px 10px; }
+  .why-task.is-yours .why-thumb { width: 72px; height: 72px; }
+  .why-task.is-yours .why-task-title { font-size: 19px; }
 }
 
-/* Face 0: Editorial Cover */
-.why-face-cover {
-  background: radial-gradient(circle at 82% 50%, rgba(232, 210, 172, .22), transparent 56%), var(--paper);
-}
-.why-cover-art {
-  position: absolute; right: 3%; top: 50%; transform: translateY(-50%);
-  width: min(410px, 44%); height: auto; pointer-events: none; opacity: .78;
-}
-.why-cover-copy { position: relative; z-index: 2; display: grid; gap: 16px; max-width: 680px; justify-items: start; }
-.why-cover-chapters { display: flex; flex-wrap: wrap; gap: 8px; }
-.why-cover-chapters span {
-  padding: 6px 13px; border-radius: 999px; background: var(--ivory); border: 1px solid var(--line);
-  font-size: 14px; font-weight: 600; color: var(--muted);
-}
-.why-scroll-cue { display: inline-flex; align-items: center; gap: 12px; font-size: 16px; color: var(--muted); }
-.why-scroll-cue span {
-  width: 30px; height: 2px; background: linear-gradient(90deg, var(--gold), transparent);
-}
-
-.why-slide-head { display: grid; gap: 8px; max-width: 680px; }
-.why-slide-head h3 { font-size: clamp(26px, 3.2vw, 38px); }
-.why-slide-head .lead { font-size: 18px; }
-
-/* Face 1: 3 Organizational Pillars illuminated sequentially */
-.why-org-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.why-org-card {
-  --lit: 0;
-  padding: 16px; border-radius: var(--radius); background: var(--ivory);
-  border: 1px solid var(--line); display: grid; gap: 12px; align-content: start;
-  opacity: calc(.42 + .58 * var(--lit));
-  filter: saturate(calc(.12 + .88 * var(--lit)));
-  transform: translateY(calc((1 - var(--lit)) * 10px));
-  transition: box-shadow .35s ease, border-color .35s ease;
-}
-.why-org-card.is-lit {
-  background: #FFFDF8; border-color: var(--gold);
-  box-shadow: 0 22px 46px -30px rgba(169, 131, 76, .58);
-}
-.why-org-card .org-win-glow { opacity: calc(.22 + .78 * var(--lit)); }
-.why-org-art {
-  aspect-ratio: 32 / 22; background: var(--paper); border: 1px solid rgba(221, 210, 191, .65);
-  border-radius: 10px; overflow: hidden;
-}
-.why-org-art svg { width: 100%; height: 100%; }
-.why-org-copy { display: grid; gap: 4px; }
-.why-org-num { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--gold-text); }
-.why-org-card h4 { margin: 0; font-family: var(--serif); font-size: 21px; font-weight: 700; color: var(--ink); }
-.why-org-card p { font-size: 15px; color: var(--muted); line-height: 1.42; }
-
-/* Face 2: Open Envelope + 5 Documents */
-.why-docs-grid { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 32px; align-items: center; }
-.why-doc-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.why-doc-pill {
-  display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px;
-  background: var(--ivory); border: 1px solid var(--line); font-size: 15px; font-weight: 500;
-  color: var(--muted); transition: background-color .25s, border-color .25s, color .25s;
-}
-.why-doc-pill svg { width: 15px; height: 15px; color: var(--gold-text); opacity: .3; transition: opacity .25s; }
-.why-doc-pill.is-checked { background: var(--sand); border-color: var(--gold); color: var(--ink); }
-.why-doc-pill.is-checked svg { opacity: 1; }
-.why-env-wrap { display: grid; place-items: center; }
-.why-env-svg { width: min(100%, 490px); max-height: 410px; height: auto; overflow: visible; }
-.env-seal.is-complete circle:first-child { fill: #DFC08A; }
-
-/* Face 3: Small group 6-8 people + guide stepping onto rock */
-.why-group-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 24px; }
-.why-group-status {
-  padding: 8px 16px; border-radius: 999px; background: var(--ivory); border: 1px solid var(--line);
-  font-size: 15px; font-weight: 600; color: var(--gold-text); white-space: nowrap;
-}
-.why-group-stage {
-  background: var(--ivory); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 12px 16px 8px;
-}
-.why-group-svg { width: 100%; height: auto; max-height: 310px; overflow: visible; }
-
-/* Bottom progress & chapter selector */
-.why-controls { display: grid; gap: 10px; }
-.why-progress { height: 2px; background: var(--line); border-radius: 999px; overflow: hidden; }
-.why-progress-fill { height: 100%; width: 0%; background: var(--gold); }
-.why-nav { display: flex; flex-wrap: wrap; gap: 8px; }
-.why-nav button {
-  min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line);
-  background: var(--paper); color: var(--muted); font: 600 15px/1 var(--sans); cursor: pointer;
-  transition: background-color .15s, color .15s, border-color .15s;
-}
-.why-nav button:hover { background: var(--sand); color: var(--ink); }
-.why-nav button[aria-current="step"] { background: var(--navy); border-color: var(--navy); color: var(--on-navy); }
-
-/* Reduced motion vertical stack */
-.why-deck.is-reduced { height: auto; padding: 64px 0; }
-.why-deck.is-reduced .why-sticky { position: static; height: auto; min-height: 0; overflow: visible; padding: 0; }
-.why-deck.is-reduced .why-cube-scene { min-height: 0; perspective: none; }
-.why-deck.is-reduced .why-cube { max-height: none; transform: none !important; display: grid; gap: 32px; }
-.why-deck.is-reduced .why-face { position: static; transform: none !important; visibility: visible !important; }
-.why-deck.is-reduced .why-face-card { height: auto; }
-.why-deck.is-reduced .why-face-shade, .why-deck.is-reduced .why-controls { display: none; }
-
-/* Mobile & short touch landscape layout */
-@media (max-width: 899px), (max-height: 500px) and (pointer: coarse) {
-  .why-deck { height: 480vh; }
-  .why-sticky { top: 0; height: 100svh; min-height: 0; padding: 14px 0 82px; }
-  .why-viewport { gap: 10px; }
-  .why-cube-scene { min-height: 0; }
-  .why-cube { max-height: none; }
-  .why-face-card { padding: 18px 16px; gap: 12px; }
-  .why-cover-art { width: min(220px, 56%); opacity: .28; }
-  .why-slide-head h3 { font-size: 24px; }
-  .why-slide-head .lead { font-size: 15px; }
-  .why-org-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .why-org-card { grid-template-columns: 104px minmax(0, 1fr); padding: 10px; gap: 12px; align-items: center; }
-  .why-org-card h4 { font-size: 17px; }
-  .why-org-card p { font-size: 13px; line-height: 1.35; }
-  .why-docs-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .why-doc-pill { font-size: 13px; padding: 5px 10px; }
-  .why-env-svg { width: min(100%, 260px); max-height: 220px; }
-  .why-group-stage { padding: 8px; }
-  .why-group-svg { max-height: 205px; }
-  .why-nav { gap: 6px; }
-  .why-nav button { min-height: 34px; padding: 0 11px; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) {
+  .why-task *, .why-count strong { transition: none !important; animation: none !important; }
 }

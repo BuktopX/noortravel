@@ -166,6 +166,21 @@ function syncSiteJsContacts(site) {
   return writeIfChanged(siteJsPath, js);
 }
 
+// A tour drops out of the lists (home cards, footer) on its departure day; its page stays online for old links.
+// site.js repeats this check in the browser, so a card also disappears between builds.
+function todayInAlmaty() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Almaty' }).format(new Date());
+}
+function isListed(tour, today = todayInAlmaty()) {
+  return !tour.startDate || tour.startDate > today;
+}
+// Soonest departure first; tours without fixed dates ("по запросу") go last.
+function byDeparture(a, b) {
+  if (a.startDate && b.startDate && a.startDate !== b.startDate) return a.startDate < b.startDate ? -1 : 1;
+  if (!!a.startDate !== !!b.startDate) return a.startDate ? -1 : 1;
+  return (a.order ?? 999) - (b.order ?? 999);
+}
+
 function buildLocale({ langKey, site, tours, i18n, outDir, assetPrefixHome, assetPrefixTour, globeScenesFile, cities }) {
   const baseUrl = site.brand.baseUrl.replace(/\/$/, '');
   const homeCanonical = langKey === 'kk' ? `${baseUrl}/kz/` : `${baseUrl}/`;
@@ -173,8 +188,9 @@ function buildLocale({ langKey, site, tours, i18n, outDir, assetPrefixHome, asse
   const homeAltUrls = langKey === 'kk'
     ? { ru: '../index.html', kk: 'index.html' }
     : { ru: 'index.html', kk: 'kz/index.html' };
+  const listed = tours.filter((t) => isListed(t));
 
-  writeIfChanged(path.join(outDir, 'index.html'), renderHome(site, tours, {
+  writeIfChanged(path.join(outDir, 'index.html'), renderHome(site, listed, {
     lang: langKey,
     i18n,
     assetPrefix: assetPrefixHome,
@@ -197,7 +213,7 @@ function buildLocale({ langKey, site, tours, i18n, outDir, assetPrefixHome, asse
       ? { ru: `../../tours/${tour.slug}.html`, kk: `${tour.slug}.html` }
       : { ru: `${tour.slug}.html`, kk: `../kz/tours/${tour.slug}.html` };
 
-    writeIfChanged(path.join(toursOutDir, `${tour.slug}.html`), renderTour(site, tours, tour, {
+    writeIfChanged(path.join(toursOutDir, `${tour.slug}.html`), renderTour(site, listed, tour, {
       lang: langKey,
       i18n,
       assetPrefix: assetPrefixTour,
@@ -225,7 +241,7 @@ function main() {
       return tour;
     })
     .filter((t) => t.published !== false)
-    .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    .sort(byDeparture);
 
   buildLocale({
     langKey: 'ru',
@@ -261,7 +277,7 @@ function main() {
     cities
   });
 
-  writeIfChanged(path.join(ROOT, 'sitemap.xml'), buildSitemap(ruSite, ruTours));
+  writeIfChanged(path.join(ROOT, 'sitemap.xml'), buildSitemap(ruSite, ruTours.filter((t) => isListed(t))));
   syncSiteJsContacts(ruSite);
 
   console.log(`Built RU (index.html + ${ruTours.length} tours) and KZ (kz/index.html + ${kzTours.length} tours), globe scenes, and sitemap.xml.`);
