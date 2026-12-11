@@ -43,7 +43,8 @@ function renderTourCard(site, tour, { assetPrefix = '', i18n }) {
     ? `\n            <div class="card-tariffs">${tour.tariffs.map((t) => `<span>${esc(t.shortName || t.name)} · ${fmt(t.priceShort)}</span>`).join('')}</div>`
     : '';
 
-  return `        <article class="journey${tour.concert ? ' is-concert' : ''}">
+  const startAttr = tour.startDate ? ` data-start="${esc(tour.startDate)}"` : '';
+  return `        <article class="journey${tour.concert ? ' is-concert' : ''}"${startAttr}>
 ${mediaHtml}
           <div class="journey-body">
             <span class="date-chip">${fmt(tour.datesShort)}</span>
@@ -192,11 +193,10 @@ ${renderAnalyticsBody(site)}<a class="skip" href="#main">${esc(i18n.skipToConten
 
 <div class="intro" id="intro">
   <img src="${esc(assetPrefix)}assets/logo/logo-animated-light-bg.svg" alt="" width="520" height="246">
-  <button class="intro-skip" type="button">${esc(i18n.introSkip)}</button>
 </div>
 <script>
   // The logo intro plays at most once a day (in-app browsers often lose sessionStorage between taps).
-  // A tap, any key or the button skips it.
+  // A tap or any key skips it.
   (() => {
     const intro = document.getElementById('intro');
     const DAY = 864e5;
@@ -249,7 +249,7 @@ ${soonBlock}
     </div>
   </section>
 
-${renderWhy(site, i18n)}
+${renderWhy(site, i18n, { assetPrefix })}
 
   <section class="section paper" id="how" aria-labelledby="how-title">
     <div class="wrap">
@@ -323,7 +323,7 @@ ${renderFooter(site, tours, { assetPrefix, tourPrefix: 'tours/', navPrefix: '', 
 ${renderContactBar(site, { waText, i18n })}
 
 <script src="${esc(assetPrefix)}assets/site.js"></script>
-<script src="${esc(assetPrefix)}assets/why-deck.js"></script>
+<script src="${esc(assetPrefix)}assets/why-list.js"></script>
 <script src="${esc(assetPrefix)}assets/${esc(globeScenesFile)}"></script>
 <script src="${esc(assetPrefix)}assets/globe.js"></script>
 </body>

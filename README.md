@@ -6,7 +6,8 @@ Static site built from JSON data + reusable HTML templates (`scripts/build.js`),
 
 - `data/site.json` — brand info, contacts, legal details, managers, homepage copy, and `"Скоро"` list
 - `data/cities.json` — city lookup table (`name`, `lat`, `lon`, `code`) for the 3D globe and route stops
-- `data/tours/<slug>.json` — one JSON file per tour (`published: true/false`, `order`, route, hotels, included/excluded, FAQ, globe config)
+- `data/tours/<slug>.json` — one JSON file per tour (`published: true/false`, `startDate`, `order`, route, hotels, included/excluded, FAQ, globe config)
+  - `startDate` (`YYYY-MM-DD`, departure day): tours are listed soonest first, and drop off the homepage and footer on that day (Almaty time) — at build time and again in the browser. The tour page itself stays online. Leave it out for tours with dates on request; those are listed last. `order` only breaks ties.
 - `templates/` — `home.js`, `tour.js`, `partials.js`
 - `scripts/build.js` — generates `index.html`, `tours/<slug>.html`, `assets/globe-scenes.js`, and `sitemap.xml`
 

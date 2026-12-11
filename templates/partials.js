@@ -71,7 +71,7 @@ function renderHeader(site, {
 
 function renderFooter(site, tours, { assetPrefix = '', tourPrefix = 'tours/', navPrefix = '', waText, i18n }) {
   const tourLinks = tours
-    .map((t) => `          <li><a href="${esc(tourPrefix)}${esc(t.slug)}.html">${esc(t.name)}, ${esc(t.datesShort)}</a></li>`)
+    .map((t) => `          <li${t.startDate ? ` data-start="${esc(t.startDate)}"` : ''}><a href="${esc(tourPrefix)}${esc(t.slug)}.html">${esc(t.name)}, ${esc(t.datesShort)}</a></li>`)
     .join('\n');
   const soonItem = site.home.footerSoonLabel
     ? `\n          <li><a href="${esc(navPrefix)}#soon">${esc(site.home.footerSoonLabel)}</a></li>`

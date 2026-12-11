@@ -26,6 +26,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
@@ -79,23 +80,17 @@ h3 { font-size: 28px; }
 }
 .on-navy .todo { background: #3A3320; color: var(--on-navy); border-color: var(--gold-light); }
 
-/* Logo intro on the home page: fades out once "Travel" has been written (about 3.8 s in all); a tap, any key or "Пропустить" skips it */
+/* Logo intro on the home page: fades out once "Travel" has been written (0.9 s in all); a tap or any key skips it */
 .intro {
   position: fixed; inset: 0; z-index: 100;
   display: grid; place-items: center;
   background: var(--ivory);
   cursor: pointer;
-  animation: intro-out .6s ease 3.2s forwards;
+  animation: intro-out .25s ease .65s forwards;
 }
-.intro img { width: min(520px, 78vw); height: auto; animation: intro-logo .6s ease 3.2s forwards; }
-.intro-skip {
-  position: absolute; bottom: calc(32px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
-  min-height: 48px; padding: 0 22px; border-radius: 999px;
-  border: 1.5px solid var(--line); background: var(--paper); color: var(--navy);
-  font: 600 16px/1 var(--sans); cursor: pointer;
-}
+.intro img { width: min(520px, 78vw); height: auto; animation: intro-logo .25s ease .65s forwards; }
 /* A new animation name restarts the fade from the tap instead of jumping to the end */
-.intro.is-skipped { animation: intro-skip .35s ease forwards; }
+.intro.is-skipped { animation: intro-skip .2s ease forwards; }
 @keyframes intro-out { to { opacity: 0; visibility: hidden; } }
 @keyframes intro-skip { to { opacity: 0; visibility: hidden; } }
 @keyframes intro-logo { to { transform: scale(1.06); } }
