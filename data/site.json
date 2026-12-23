@@ -17,9 +17,9 @@
     "streetAddress": "БЦ Шанырак, 5 эт, 4 каб",
     "city": "Астана",
     "country": "KZ",
-    "hours": "Ежедневно, 10:00–21:00",
-    "hoursCompact": "ежедневно 10:00–21:00",
-    "openingHoursSchema": "Mo-Su 10:00-21:00"
+    "hours": "Ежедневно, 10:00–22:00",
+    "hoursCompact": "ежедневно 10:00–22:00",
+    "openingHoursSchema": "Mo-Su 10:00-22:00"
   },
   "legal": {
     "company": "ИП «Noortravel.kz»",
